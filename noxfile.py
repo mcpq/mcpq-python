@@ -200,16 +200,24 @@ class ServerStatus:
 
 
 def download_paper(session: nox.Session, mc_version: str, target_dir: Path) -> Path:
-    uri = f"https://api.papermc.io/v2/projects/paper/versions/{mc_version}"
+    def paper_request(uri, parse_json=False):
+        request_with_header = urllib.request.Request(
+            uri, headers={"User-Agent": "MCPQ (https://github.com/mcpq)"}
+        )
+        with urllib.request.urlopen(request_with_header) as response:
+            if parse_json:
+                return json.loads(response.read().decode("utf-8"))
+            return response.read()
+
+    uri = f"https://fill.papermc.io/v3/projects/paper/versions/{mc_version}"
     if not target_dir.is_dir():
         session.error(f"Target {target_dir.resolve().as_posix()} is not a directory")
-    with urllib.request.urlopen(uri) as response:
-        version_info = json.loads(response.read().decode("utf-8"))
-    build_version = version_info["builds"][-1]
-    with urllib.request.urlopen(f"{uri}/builds/{build_version}") as response:
-        build_info = json.loads(response.read().decode("utf-8"))
-    download_name = str(build_info["downloads"]["application"]["name"])
-    download_sha256 = str(build_info["downloads"]["application"]["sha256"])
+    version_info = paper_request(uri, parse_json=True)
+    build_version = max(version_info["builds"])
+    build_info = paper_request(f"{uri}/builds/{build_version}", parse_json=True)
+    download_name = str(build_info["downloads"]["server:default"]["name"])
+    download_sha256 = str(build_info["downloads"]["server:default"]["checksums"]["sha256"])
+    download_uri = str(build_info["downloads"]["server:default"]["url"])
     server_path = (target_dir / download_name).with_suffix(".jar")
     if server_path.exists():
         session.log(f"File '{server_path.resolve().as_posix()}' exists already")
@@ -220,11 +228,9 @@ def download_paper(session: nox.Session, mc_version: str, target_dir: Path) -> P
             return server_path
         else:
             session.warn("Hashes do NOT match, re-downloading and overwriting...")
+
     session.log(f"Downloading newest papermc: {download_name}")
-    with urllib.request.urlopen(
-        f"{uri}/builds/{build_version}/downloads/{download_name}"
-    ) as response:
-        response_bytes = response.read()
+    response_bytes = paper_request(download_uri)
     response_sha256 = hashlib.sha256(response_bytes).hexdigest()
     if download_sha256 != response_sha256:
         session.error(
