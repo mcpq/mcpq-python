@@ -1,0 +1,128 @@
+{
+ "requests": [
+  [
+   "spawnEntity",
+   {
+    "location": {
+     "pos": {
+      "x": 0.5,
+      "y": 64.0,
+      "z": 0.5
+     }
+    },
+    "type": "pig"
+   }
+  ],
+  [
+   "accessWorlds",
+   {}
+  ],
+  [
+   "spawnEntity",
+   {
+    "location": {
+     "pos": {
+      "x": 1.0,
+      "y": 2.0,
+      "z": 3.0
+     },
+     "world": {
+      "name": "world_nether"
+     }
+    },
+    "type": "sheep"
+   }
+  ],
+  [
+   "getServerInfo",
+   {}
+  ],
+  [
+   "runCommandWithOptions",
+   {
+    "command": "summon item 0 64 0 {Item:{id:\"diamond_sword\",count:2}}"
+   }
+  ],
+  [
+   "runCommandWithOptions",
+   {
+    "command": "summon item 0 64 0 {Item:{id:\"oak_stairs\",count:1,components:{waterlogged:true}}}"
+   }
+  ],
+  [
+   "getEntities",
+   {
+    "specific": {
+     "entities": [
+      {
+       "id": "00000000-0000-0000-0000-000000000001"
+      }
+     ]
+    },
+    "withLocations": true
+   }
+  ],
+  [
+   "getEntities",
+   {
+    "specific": {
+     "entities": [
+      {
+       "id": "00000000-0000-0000-0000-000000000002"
+      }
+     ]
+    },
+    "withLocations": true
+   }
+  ],
+  [
+   "getEntities",
+   {
+    "worldwide": {}
+   }
+  ],
+  [
+   "getEntities",
+   {
+    "worldwide": {
+     "type": "sheep"
+    }
+   }
+  ],
+  [
+   "getEntities",
+   {
+    "worldwide": {
+     "type": "sheep",
+     "world": {
+      "name": "world_nether"
+     }
+    }
+   }
+  ],
+  [
+   "getEntities",
+   {
+    "withLocations": true,
+    "worldwide": {}
+   }
+  ]
+ ],
+ "result": [
+  "Entity(type=pig, id=00000000-0000-0000-0000-000000000001)",
+  "Entity(type=sheep, id=00000000-0000-0000-0000-000000000002)",
+  "Vec3(x=0.5, y=64.0, z=0.5)",
+  "world_nether",
+  [
+   "Entity(type=pig, id=00000000-0000-0000-0000-000000000001)"
+  ],
+  [],
+  [
+   "Entity(type=sheep, id=00000000-0000-0000-0000-000000000002)"
+  ],
+  [
+   "Entity(type=pig, id=00000000-0000-0000-0000-000000000001)"
+  ],
+  true
+ ]
+}

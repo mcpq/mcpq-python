@@ -1,7 +1,0 @@
-grpcio==1.65.4
-protobuf==5.28
-# optional only for mcpq.tools.convert_image
-# imageio
-# numpy
-# Pillow
-# scipy

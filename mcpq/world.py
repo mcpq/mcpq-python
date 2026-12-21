@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+import math
+from collections.abc import Sequence
+from typing import Literal
+
 from . import entity
 from ._abc import _ServerInterface
 from ._base import _HasServer, _SharedBase
@@ -13,15 +17,35 @@ from .vec3 import Vec3
 MAX_BLOCKS = 50000  # TODO: replace with block stream
 
 
+def _pb_block_pos(pos: Vec3) -> pb.Vec3:
+    """Integer block position for a request, rounded down like :func:`Vec3.floor` (without
+    creating an intermediate :class:`Vec3`)."""
+    return pb.Vec3(x=math.floor(pos._x), y=math.floor(pos._y), z=math.floor(pos._z))
+
+
+def _block_info(blocktype: str | Block) -> pb.BlockInfo:
+    """Block type and data for a request; data in a plain string (``"stairs[facing=east]"``) is
+    split off like for :class:`Block`."""
+    if not isinstance(blocktype, Block) and "[" in blocktype:
+        blocktype = Block(blocktype)
+    if isinstance(blocktype, Block) and blocktype.hasData:
+        return pb.BlockInfo(blockType=blocktype.type, blockData=blocktype.datastr)
+    return pb.BlockInfo(blockType=blocktype)
+
+
 class _DefaultWorld(_SharedBase, _HasServer):
     """Manipulating the world is the heart piece of the entire library.
-    With this you can query blocks and world features and set them in turn, as well as finding and spawning entities in the world.
+    With this you can query blocks and world features and set them in turn, as well as finding and
+    spawning entities in the world.
     This allows building on the server quickly and precisely with only a few commands.
 
     .. note::
 
-       When using the world functions on :class:`Minecraft` (``mc``) the 'default' world is used. The default world is defined by the server as the first world loaded by the server, which is usually the overworld.
-       If you want to affect a specific world, use :class:`World` classes instead, such as ``mc.overworld``, ``mc.nether`` or ``mc.end``.
+       When using the world functions on :class:`Minecraft` (``mc``) the 'default' world is used.
+       The default world is defined by the server as the first world loaded by the server, which is
+       usually the overworld.
+       If you want to affect a specific world, use :class:`World` classes instead, such as
+       ``mc.overworld``, ``mc.nether`` or ``mc.end``.
 
     .. code-block:: python
 
@@ -29,10 +53,11 @@ class _DefaultWorld(_SharedBase, _HasServer):
        mc.pvp = False  # disable pvp everywhere (on all worlds)
 
        # affect only 'default' world (entities and blocks are only collected/set in that world)
-       ground_pos = mc.getHeighestPos(0, 0)  # get position of heighest ground at origin
+       ground_pos = mc.getHighestPos(0, 0)  # get position of highest ground at origin
        block = mc.getBlock(ground_pos)  # get the block type there
        mc.setBlock("diamond_block", ground_pos)  # replace that block at location with diamond
-       mc.setBlockList("emerald_block", [ground_pos.up(2).east(i) for i in range(0,20,2)])  # set every second block in a line along the x axis to emerald
+       # set every second block in a line along the x axis to emerald
+       mc.setBlockList("emerald_block", [ground_pos.up(2).east(i) for i in range(0,20,2)])
        # set a 10 x 10 x 10 oak plank block 50 blocks above ground
        mc.setBlockCube("oak_planks", ground_pos.up(50), ground_pos.up(50) + 9)
        # spawn a sheep on that block
@@ -193,9 +218,8 @@ class _DefaultWorld(_SharedBase, _HasServer):
         :return: block type/id at queried position
         :rtype: Block
         """
-        pos = pos.floor()
         response = self._server.stub.getBlock(
-            pb.BlockRequest(world=self._pb_world, pos=pb.Vec3(x=pos.x, y=pos.y, z=pos.z))
+            pb.BlockRequest(world=self._pb_world, pos=_pb_block_pos(pos))
         )
         raise_on_error(response.status)
         return Block(response.info.blockType)
@@ -220,11 +244,10 @@ class _DefaultWorld(_SharedBase, _HasServer):
         :return: block type/id and component data at queried position
         :rtype: Block
         """
-        pos = pos.floor()
         response = self._server.stub.getBlock(
             pb.BlockRequest(
                 world=self._pb_world,
-                pos=pb.Vec3(x=pos.x, y=pos.y, z=pos.z),
+                pos=_pb_block_pos(pos),
                 withData=True,
             ),
         )
@@ -232,7 +255,8 @@ class _DefaultWorld(_SharedBase, _HasServer):
         return Block(response.info.blockType + response.info.blockData)
 
     def getBlockList(self, positions: list[Vec3]) -> list[Block]:
-        """The list of all block :class:`Block` types/ids at given `positions` in world in the same order.
+        """The list of all block :class:`Block` types/ids at given `positions` in world in the same
+        order.
 
         .. note::
 
@@ -247,7 +271,8 @@ class _DefaultWorld(_SharedBase, _HasServer):
         return [self.getBlock(pos) for pos in positions]
 
     def getBlockListWithData(self, positions: list[Vec3]) -> list[Block]:
-        """The list of all block :class:`Block` at given `positions` in world with component data in the same order.
+        """The list of all block :class:`Block` at given `positions` in world with component data
+        in the same order.
 
         :param positions: list of positions to query
         :type positions: list[Vec3]
@@ -291,17 +316,12 @@ class _DefaultWorld(_SharedBase, _HasServer):
         :param pos: the position where the block should be set
         :type pos: Vec3
         """
-        pos = pos.floor()
-        pb_info = (
-            pb.BlockInfo(blockType=blocktype.type, blockData=blocktype.datastr)
-            if isinstance(blocktype, Block) and blocktype.hasData
-            else pb.BlockInfo(blockType=blocktype)
-        )
+        pb_info = _block_info(blocktype)
         response = self._server.stub.setBlock(
             pb.Block(
                 world=self._pb_world,
                 info=pb_info,
-                pos=pb.Vec3(x=pos.x, y=pos.y, z=pos.z),
+                pos=_pb_block_pos(pos),
             )
         )
         raise_on_error(response)
@@ -309,7 +329,8 @@ class _DefaultWorld(_SharedBase, _HasServer):
     def setBlockList(self, blocktype: str | Block, positions: list[Vec3]) -> None:
         """Change all blocks at `positions` to `blocktype` in world.
         This will overwrite all blocks at the given positions.
-        This is more efficient that using :func:`setBlock` multiple times with the same `blocktype`.
+        This is more efficient that using :func:`setBlock` multiple times with the same
+        `blocktype`.
 
         .. code::
 
@@ -328,35 +349,35 @@ class _DefaultWorld(_SharedBase, _HasServer):
         :param positions: the positions where the blocks should be set
         :type positions: list[Vec3]
         """
-        pb_info = (
-            pb.BlockInfo(blockType=blocktype.type, blockData=blocktype.datastr)
-            if isinstance(blocktype, Block) and blocktype.hasData
-            else pb.BlockInfo(blockType=blocktype)
-        )
+        pb_info = _block_info(blocktype)
         for chunk in (
             positions[index : index + MAX_BLOCKS] for index in range(0, len(positions), MAX_BLOCKS)
         ):
-            floored = (pos.floor() for pos in chunk)
             response = self._server.stub.setBlocks(
                 pb.Blocks(
                     world=self._pb_world,
                     info=pb_info,
-                    pos=[pb.Vec3(x=pos.x, y=pos.y, z=pos.z) for pos in floored],
+                    pos=[_pb_block_pos(pos) for pos in chunk],
                 )
             )
             raise_on_error(response)
 
     def setBlockCube(self, blocktype: str | Block, pos1: Vec3, pos2: Vec3) -> None:
-        """Change all blocks in a cube between the corners `pos1` and `pos2` in world to `blocktype`, where both positions are *inclusive*. meaning that both given positions/corners will be part of the cube.
+        """Change all blocks in a cube between the corners `pos1` and `pos2` in world to
+        `blocktype`, where both positions are *inclusive*. meaning that both given
+        positions/corners will be part of the cube.
         This will overwrite all blocks between the given positions.
         The positions span a cube if all their coordinates are different,
-        a plane if one of their coordinates is the same or a line if two of their three coordinates are the same.
+        a plane if one of their coordinates is the same or a line if two of their three coordinates
+        are the same.
 
 
         .. code-block:: python
 
            # xlen, ylen, zlen are the length of the cube in the specified axis
-           start = Vec3()  # this would be the lowest (most negative coordinates) corner of the cube we want to draw, here origin
+           # this would be the lowest (most negative coordinates) corner of the cube we want to
+           # draw, here origin
+           start = Vec3()
            world.setBlockCube("diamond_block", start, start.addX(xlen).addY(ylen).addZ(zlen))
 
            # this is equivalent to but much more efficent and faster than:
@@ -373,26 +394,19 @@ class _DefaultWorld(_SharedBase, _HasServer):
         :param pos2: the position of the opposite corner of the cube
         :type pos2: Vec3
         """
-        pos1, pos2 = pos1.floor(), pos2.floor()
-        pb_info = (
-            pb.BlockInfo(blockType=blocktype.type, blockData=blocktype.datastr)
-            if isinstance(blocktype, Block) and blocktype.hasData
-            else pb.BlockInfo(blockType=blocktype)
-        )
+        pb_info = _block_info(blocktype)
         response = self._server.stub.setBlockCube(
             pb.Blocks(
                 world=self._pb_world,
                 info=pb_info,
-                pos=[
-                    pb.Vec3(x=pos1.x, y=pos1.y, z=pos1.z),
-                    pb.Vec3(x=pos2.x, y=pos2.y, z=pos2.z),
-                ],
+                pos=[_pb_block_pos(pos1), _pb_block_pos(pos2)],
             )
         )
         raise_on_error(response)
 
     def setBed(self, pos: Vec3, direction: CARDINAL = "east", color: COLOR = "red") -> None:
-        """Place a bed at `pos` in `direction` with `color`, which is composed of two placed blocks with specific block data.
+        """Place a bed at `pos` in `direction` with `color`, which is composed of two placed blocks
+        with specific block data.
 
         :param pos: the position of foot part of bed
         :type pos: Vec3
@@ -410,7 +424,7 @@ class _DefaultWorld(_SharedBase, _HasServer):
     def setSign(
         self,
         pos: Vec3,
-        text: list[str | NBT | dict] | str,
+        text: Sequence[str | NBT | dict] | str,
         *,
         color: COLOR = "black",
         glowing: bool = False,
@@ -418,12 +432,16 @@ class _DefaultWorld(_SharedBase, _HasServer):
         sign_block: str | Block = "oak_sign",
     ) -> None:
         """Place a sign block at `pos` with `text` overwriting any block there.
-        `text` can be a list of at most 8 elements, where each element is a line of text on the sign; the first 4 on the front and the second 4 on the back.
+        `text` can be a list of at most 8 elements, where each element is a line of text on the
+        sign; the first 4 on the front and the second 4 on the back.
         Lists with fewer than 8 elements are allowed and result in empty following lines.
-        `text` may also be a string in which case the above list is built by splitting the string on newlines.
+        `text` may also be a string in which case the above list is built by splitting the string
+        on newlines.
         The elements in the list may also be :class:`NBT` instances of the form:
-        ``{selector: "@p", color: "red", bold: false, italic: false, underlined: false, strikethrough: false, obfuscated: false, text: "A Line of Text"}``
-        The material and type of sign can be set with `sign_block` - it can be a sign, wall_sign, or hanging_sign of any given wood material.
+        ``{selector: "@p", color: "red", bold: false, italic: false, underlined: false,
+        strikethrough: false, obfuscated: false, text: "A Line of Text"}``
+        The material and type of sign can be set with `sign_block` - it can be a sign, wall_sign,
+        hanging_sign or wall_hanging_sign of any given wood material.
 
         .. code-block:: python
 
@@ -437,28 +455,40 @@ class _DefaultWorld(_SharedBase, _HasServer):
            # everything beyond line 8 (back line 4) is not on sign anymore
            mc.setSign(pos, ["", "", "", "",  "", "", "", "",  "NOT ON SIGN"])
            # line-wise customization with NBT compounds or dicts
-           mc.setSign(pos, [{"text": "Hello", "color": "red"}, NBT({"text": "Minecraft", "bold": True})])
+           mc.setSign(
+               pos, [{"text": "Hello", "color": "red"}, NBT({"text": "Minecraft", "bold": True})]
+           )
 
            valid_signs = mc.blocks.endswith("_sign")
            mc.setSign(..., sign_block="spruce_sign")
            mc.setSign(..., sign_block="jungle_wall_sign")
            mc.setSign(..., sign_block="acacia_hanging_sign")
+           mc.setSign(..., sign_block="acacia_wall_hanging_sign")
            mc.setSign(..., sign_block="acacia_hanging_sign[attached=true]")
            mc.setSign(..., sign_block=Block("oak_sign").withData({"waterlogged": True}))
 
-           mc.setSign(pos, "\\nHello\\nMinecraft\\n", direction="east", color="green", glowing=True)
+           mc.setSign(
+               pos, "\\nHello\\nMinecraft\\n", direction="east", color="green", glowing=True
+           )
 
         :param pos: the position where the sign should be set
         :type pos: Vec3
-        :param text: the text to put on sign either as list of at most 8 elements, where the first 4 are text on the front and the second set of 4 are the text on the back of the sign, or as a string, where said list is produced by splitting on newlines. Elements of the list may also be NBT compounds instead of strings.
-        :type text: list[str | NBT | dict[str, Any]] | str
-        :param color: the base color of the text on the sign, can be overwritten on a per-line basis by providing `NBT({"text":"...","color":"red"})` NBT compounds, defaults to "black"
+        :param text: the text to put on sign either as list of at most 8 elements, where the first
+            4 are text on the front and the second set of 4 are the text on the back of the sign,
+            or as a string, where said list is produced by splitting on newlines. Elements of the
+            list may also be NBT compounds instead of strings.
+        :type text: Sequence[str | NBT | dict[str, Any]] | str
+        :param color: the base color of the text on the sign, can be overwritten on a per-line
+            basis by providing `NBT({"text":"...","color":"red"})` NBT compounds, defaults to
+            "black"
         :type color: COLOR, optional
         :param glowing: whether or not the text should use the glowing effect, defaults to False
         :type glowing: bool, optional
-        :param direction: the cardinal direction the sign should be facing, for non-wall signs can also be an integer between 0-15, defaults to "south"
+        :param direction: the cardinal direction the sign should be facing, for non-wall signs can
+            also be an integer between 0-15, defaults to "south"
         :type direction: CARDINAL | int, optional
-        :param sign_block: the block type/id of the sign that should be placed, should end with "_sign", defaults to "oak_sign"
+        :param sign_block: the block type/id of the sign that should be placed, should end with
+            "_sign", defaults to "oak_sign"
         :type sign_block: str | Block, optional
         """
         # TODO: mc version
@@ -471,11 +501,12 @@ class _DefaultWorld(_SharedBase, _HasServer):
             sign_block = Block(sign_block)
         if direction is not None:
             facing = sign_block.getData()
-            if sign_block.type.endswith("_wall_sign"):
+            if sign_block.type.endswith(("_wall_sign", "_wall_hanging_sign")):
                 # use 'facing' (CARDINAL)
                 if not isinstance(direction, str):
                     raise TypeError(
-                        f"Wall signs can only face a cardinal direction expected type str got {type(direction)}"
+                        "Wall signs can only face a cardinal direction expected type str got "
+                        f"{type(direction)}"
                     )
                 facing.string["facing"] = direction
             else:
@@ -525,7 +556,8 @@ class _DefaultWorld(_SharedBase, _HasServer):
         :type pos2: Vec3
         :param withData: whether block component data should be queried, defaults to False
         :type withData: bool, optional
-        :return: the block types in the cube given as rows of x with columns of y with slices of depth z respectively
+        :return: the block types in the cube given as rows of x with columns of y with slices of
+            depth z respectively
         :rtype: list[list[list[Block]]]
         """
         pos1, pos2 = pos1.map_pairwise(min, pos2), pos1.map_pairwise(max, pos2)
@@ -541,16 +573,25 @@ class _DefaultWorld(_SharedBase, _HasServer):
 
     def pasteBlockCube(
         self,
-        blocktypes: list[list[list[str | Block]]],
+        blocktypes: Sequence[Sequence[Sequence[str | Block]]],
         pos: Vec3,
         rotation: DIRECTION = "east",
         flip_x: bool = False,
         flip_y: bool = False,
         flip_z: bool = False,
     ) -> None:
-        """Paste the block types in the cube `blocktypes` into the world at position `pos` where `pos` is the negative most corner of the cube along all three axes.
-        Additional options can be used to change the rotation of blocks in the copied cube, however, no matter in which way the cube is rotated and/or flipped, `pos` will also be the most negative corner.
+        """Paste the block types in the cube `blocktypes` into the world at position `pos` where
+        `pos` is the negative most corner of the cube along all three axes.
+        Additional options can be used to rotate and flip the cube, which changes where each block
+        is placed; no matter in which way the cube is rotated and/or flipped, `pos` will also be
+        the most negative corner.
         Should be used in conjunction with :func:`copyBlockCube`.
+
+        .. caution::
+
+           Rotating and flipping only moves the blocks, it does not turn them: stairs, doors, logs,
+           signs and other blocks with a direction keep their original `facing`, `axis` or
+           `rotation` component data.
 
         .. code-block:: python
 
@@ -564,11 +605,14 @@ class _DefaultWorld(_SharedBase, _HasServer):
            world.pasteBlockCube(blocks, start.up(200))
 
 
-        :param blocktypes: the cube of block types/ids that should be pasted, given as rows of x with columns of y with slices of depth z respectively
-        :type blocktypes: list[list[list[str | Block]]]
-        :param pos: the most negative corner along all three axes of the cube where the cube should be pasted
+        :param blocktypes: the cube of block types/ids that should be pasted, given as rows of x
+            with columns of y with slices of depth z respectively
+        :type blocktypes: Sequence[Sequence[Sequence[str | Block]]]
+        :param pos: the most negative corner along all three axes of the cube where the cube should
+            be pasted
         :type pos: Vec3
-        :param rotation: the direction of the x axis of the cube to be pasted ("east" means copied x axis aligns with real x axis, i.e., the original orientation), defaults to "east"
+        :param rotation: the direction of the x axis of the cube to be pasted ("east" means copied
+            x axis aligns with real x axis, i.e., the original orientation), defaults to "east"
         :type rotation: DIRECTION, optional
         :param flip_x: flip pasted blocks along x axis, defaults to False
         :type flip_x: bool, optional
@@ -615,9 +659,10 @@ class _DefaultWorld(_SharedBase, _HasServer):
             for yindex, y in enumerate(yrange):
                 for zindex, z in enumerate(zrange):
                     index = x * abs(xstride) + y * abs(ystride) + z * abs(zstride)
-                    assert (
-                        0 <= index < len(blocks)
-                    ), f"{x=} {y=}, {z=} {xstride=} {ystride=} {zstride=} {index=} len={len(blocks)}"
+                    assert 0 <= index < len(blocks), (
+                        f"{x=} {y=}, {z=} {xstride=} {ystride=} {zstride=} {index=} "
+                        f"len={len(blocks)}"
+                    )
                     self.setBlock(
                         blocks[index],
                         Vec3(pos.x + xindex, pos.y + yindex, pos.z + zindex),
@@ -634,7 +679,8 @@ class _DefaultWorld(_SharedBase, _HasServer):
            creeper.giveEffect("invisibility")  # make creeper permanently invisible
            creeper.pos = mc.getPlayer().pos  # teleport creeper a player
 
-        :param type: the valid entity type that should be spawned (must be spawnable without additional parameters)
+        :param type: the valid entity type that should be spawned (must be spawnable without
+            additional parameters)
         :type type: str | EntityType
         :param pos: the position where to spawn the entitiy in the world
         :type pos: Vec3
@@ -666,12 +712,15 @@ class _DefaultWorld(_SharedBase, _HasServer):
 
            pos = mc.vec(1, 2, 3)  # position where to spawn the item (on the ground)
            mc.spawnItems("iron_sword", pos)  # spawn a dropped iron_sword at pos
-           mc.spawnItems(mc.Block("iron_sword").withData({"enchantments": {"sharpness": 5}}), pos)  # enchanted
+           # enchanted
+           mc.spawnItems(mc.Block("iron_sword").withData({"enchantments": {"sharpness": 5}}), pos)
            mc.spawnItems("acacia_stairs", pos, 64)  # spawn a stack of dropped acacia_stairs at pos
            # for component data that should be set on blocks once placed, use asBlockStateForItem()
-           mc.spawnItems(mc.Block("acacia_stairs").withData({"waterlogged": True}).asBlockStateForItem(), pos, 64)
+           stairs = mc.Block("acacia_stairs").withData({"waterlogged": True})
+           mc.spawnItems(stairs.asBlockStateForItem(), pos, 64)
 
-        :param type: the item type as string or :class:`Block`, e.g., ``"minecraft:arrow"`` with potential component data
+        :param type: the item type as string or :class:`Block`, e.g., ``"minecraft:arrow"`` with
+            potential component data
         :type type: str | Block
         :param pos: position where to spawn the items
         :type pos: Vec3
@@ -680,7 +729,8 @@ class _DefaultWorld(_SharedBase, _HasServer):
         """
         if isinstance(type, Vec3) and isinstance(pos, str):
             warning(
-                "Used spawnItems with wrong parameter order, expected first type: str | Block then pos: Vec3"
+                "Used spawnItems with wrong parameter order, expected first type: str | Block "
+                "then pos: Vec3"
             )
             type, pos = pos, type
         pos = pos.floor()
@@ -701,16 +751,20 @@ class _DefaultWorld(_SharedBase, _HasServer):
     ) -> list[entity.Entity]:
         """Get all (loaded) entities in the world.
         If a `type` is provided, only entities of that type are returned.
-        By default only entities of types that could be spawned using :func:`spawnEntity` are returned.
-        To get all entities (except players) set ``only_spawnable=False``, which will also return non-spawnable entities such as e.g. ``"falling_block"`` or ``"dropped_item"``.
+        By default only entities of types that could be spawned using :func:`spawnEntity` are
+        returned.
+        To get all entities (except players) set ``only_spawnable=False``, which will also return
+        non-spawnable entities such as e.g. ``"falling_block"`` or ``"item"`` (dropped items).
 
         .. code::
 
            entities = mc.getEntities()  # get all (loaded) entities in the world
            items = mc.getEntities("item")  # get only all (loaded) dropped items
-           mc.removeEntities("item")  # remove all dropped items (is more efficient than iterating over items manually)
+           # remove all dropped items (is more efficient than iterating over items manually)
+           mc.removeEntities("item")
 
-        :param type: if provided returns only entities of that type, returns all types if None, defaults to None
+        :param type: if provided returns only entities of that type, returns all types if None,
+            defaults to None
         :type type: str | EntityType | None, optional
         :param only_spawnable: if False, will also return non-spawnable entities, defaults to True
         :type only_spawnable: bool, optional
@@ -726,27 +780,36 @@ class _DefaultWorld(_SharedBase, _HasServer):
         type: str | EntityType | None = None,
         only_spawnable: bool = True,
     ) -> list[entity.Entity]:
-        """Equivalent to :func:`getEntities`, however, is filtered to only return entities within `distance` around `pos`. Is more efficient that filtering the list manually.
+        """Equivalent to :func:`getEntities`, however, is filtered to only return entities within
+        `distance` around `pos`. Is more efficient that filtering the list manually.
 
         :param pos: position around which the entities are returned
         :type pos: Vec3
         :param distance: the maximum distance entities returned have around `pos`
         :type distance: float
-        :param type: if provided returns only entities of that type, returns all types if None, defaults to None
+        :param type: if provided returns only entities of that type, returns all types if None,
+            defaults to None
         :type type: str | EntityType | None, optional
         :param only_spawnable: if False, will also return non-spawnable entities, defaults to True
         :type only_spawnable: bool, optional
-        :return: list of (loaded and filtered) entities in the world closer than `distance` to `pos`
+        :return: list of (loaded and filtered) entities in the world closer than `distance` to
+            `pos`
         :rtype: list[entity.Entity]
         """
         entities = self._fetch_entities(not only_spawnable, True, type if type else "")
         return [e for e in entities if pos.distance(e.pos) <= distance]
 
     def removeEntities(self, type: str | EntityType | None = None) -> None:
-        """Remove all entities (except players) from the world, they do not drop anything.
+        """Remove all loaded entities (except players), they do not drop anything.
         If `type` is provided remove only entities of that type.
 
-        :param type: if provided removes only entities of that type, otherwise remove all entities, defaults to None
+        .. note::
+
+           The entities are selected with ``@e``, which includes all worlds/dimensions, not only
+           this world.
+
+        :param type: if provided removes only entities of that type, otherwise remove all entities,
+            defaults to None
         :type type: str | EntityType | None, optional
         """
         # TODO: support natively
@@ -762,15 +825,17 @@ class _DefaultWorld(_SharedBase, _HasServer):
         else:
             raise TypeError("Type should be of type str")
 
-    def getNbt(self, pos: Vec3) -> NBT | False | None:
+    def getNbt(self, pos: Vec3) -> NBT | Literal[False] | None:
         """Get the block entitiy's NBT data at `pos` as :class:`NBT`.
-        Return `None` if the block is not loaded or `False` if the block is loaded but not a block entity.
+        Return `None` if the block is not loaded or `False` if the block is loaded but not a block
+        entity.
         The data is not cached NBT data is always queried on call.
 
         .. caution::
 
            This function requires command output captuing.
-           The plugin that is built against the ``spigot-Bukkit API`` does *not* fully support the return of command output.
+           The plugin that is built against the ``spigot-Bukkit API`` does *not* fully support the
+           return of command output.
         """
         pos = pos.floor()
         out = self.runCommandBlocking(f"data get block {pos.x} {pos.y} {pos.z}")
@@ -788,7 +853,8 @@ class _DefaultWorld(_SharedBase, _HasServer):
                 )
         elif not out:
             warning(
-                "No response received. Your plugin version may not support command output capturing (built against Spigot API)."
+                "No response received. Your plugin version may not support command output "
+                "capturing (built against Spigot API)."
             )
         elif "not a block entity" in out.lower():
             return False
@@ -796,11 +862,14 @@ class _DefaultWorld(_SharedBase, _HasServer):
 
 class World(_DefaultWorld, _SharedBase, _HasServer):
     """Manipulating the world is the heart piece of the entire library.
-    With this you can query blocks and world features and set them in turn, as well as finding and spawning entities in the world.
+    With this you can query blocks and world features and set them in turn, as well as finding and
+    spawning entities in the world.
     This allows building on the server quickly and precisely with only a few commands.
-    Note that all commands of :class:`World` will only manipulate that world, for example, :func:`getEntities` will *only* return entities in *this* world.
+    Note that all commands of :class:`World` will only manipulate that world, for example,
+    :func:`getEntities` will *only* return entities in *this* world.
 
-    Do not instantiate the :class:`World` class directly but use one of the following methods instead:
+    Do not instantiate the :class:`World` class directly but use one of the following methods
+    instead:
 
     .. code-block:: python
 
@@ -815,7 +884,7 @@ class World(_DefaultWorld, _SharedBase, _HasServer):
     .. code-block:: python
 
        world.pvp = False  # disable pvp only in this world
-       ground_pos = world.getHeighestPos(0, 0)  # get position of heighest ground at origin
+       ground_pos = world.getHighestPos(0, 0)  # get position of highest ground at origin
        block = world.getBlock(ground_pos)  # get the block type there
        world.setBlock("diamond_block", ground_pos)  # replace that block at location with diamond
        # set every second block in a line along the x axis to emerald
@@ -835,8 +904,11 @@ class World(_DefaultWorld, _SharedBase, _HasServer):
 
     .. note::
 
-       When using the world functions on :class:`Minecraft` (``mc``) directly the 'default' world is used. The default world is defined by the server as the first world loaded by the server, which is usually the overworld.
-       If you want to affect a specific world, use :class:`World` classes instead, such as ``mc.overworld``, ``mc.nether`` or ``mc.end``.
+       When using the world functions on :class:`Minecraft` (``mc``) directly the 'default' world
+       is used. The default world is defined by the server as the first world loaded by the server,
+       which is usually the overworld.
+       If you want to affect a specific world, use :class:`World` classes instead, such as
+       ``mc.overworld``, ``mc.nether`` or ``mc.end``.
     """
 
     def __init__(self, server: _ServerInterface, key: str, name: str) -> None:
@@ -850,20 +922,28 @@ class World(_DefaultWorld, _SharedBase, _HasServer):
 
     @property
     def key(self) -> str:
-        """The key/id of this world, e.g., ``"minecraft:overworld"`` or ``"minecraft:the_nether"``"""
+        """The key/id of this world, e.g., ``"minecraft:overworld"`` or
+        ``"minecraft:the_nether"``"""
         return self._key
 
     @property
     def name(self) -> str:
-        """The name of the folder/namespace the world resides in, e.g., ``"world"`` or ``"world_the_end"``"""
+        """The name of the folder/namespace the world resides in, e.g., ``"world"`` or
+        ``"world_the_end"``"""
         return self._name
 
     @property
     def pvp(self) -> bool:
-        """True if pvp is enabled in this world. Can be set to enable or disable pvp in only this world."""
-        response = self._server.stub.accessWorlds(pb.WorldRequest(worlds=[self._pb_world]))
+        """True if pvp is enabled in this world. Can be set to enable or disable pvp in only this
+        world."""
+        # plugin 2.x answers requests for named worlds without WorldInfo: ask for all worlds
+        response = self._server.stub.accessWorlds(pb.WorldRequest())
         raise_on_error(response.status)
-        return response.worlds[0].info.pvp
+        for world in response.worlds:
+            if world.name == self.name:
+                return world.info.pvp
+        raise_on_error(pb.Status(code=pb.WORLD_NOT_FOUND, extra=self.name))
+        return False
 
     @pvp.setter
     def pvp(self, value: bool) -> None:
@@ -877,12 +957,15 @@ class World(_DefaultWorld, _SharedBase, _HasServer):
         return f"{self.__class__.__name__}(key={self.key})"
 
     def runCommand(self, command: str) -> None:
-        """Run the `command` as if it was typed in chat as ``/``-command and executed in this specific world/dimension.
+        """Run the `command` as if it was typed in chat as ``/``-command and executed in this
+        specific world/dimension.
         Returns immediately without waiting for the command to finish executing.
 
         .. code-block:: python
 
-           world.runCommand("kill @e")  # kill all loaded entities in this world
+           world.runCommand("kill @e")  # kill all loaded entities in ALL worlds
+           # selectors like @e include all worlds, distance=0.. limits them to this world
+           world.runCommand("kill @e[distance=0..]")  # kill all loaded entities in this world
 
         :param command: the command without the slash ``/``
         :type command: str
@@ -891,7 +974,8 @@ class World(_DefaultWorld, _SharedBase, _HasServer):
         return super().runCommand(command)
 
     def runCommandBlocking(self, command: str) -> str:
-        """Run the `command` as if it was typed in chat as ``/``-command and executed in this specific world/dimension.
+        """Run the `command` as if it was typed in chat as ``/``-command and executed in this
+        specific world/dimension.
         Blocks and waits for the command to finish executing returning the command's result.
 
         .. code-block:: python
@@ -900,9 +984,11 @@ class World(_DefaultWorld, _SharedBase, _HasServer):
 
         .. caution::
 
-           The plugin that is built against the ``spigot-Bukkit API`` does *not* fully support the return of command output,
+           The plugin that is built against the ``spigot-Bukkit API`` does *not* fully support the
+           return of command output,
            specifically the capturing of output of vanilla commands.
-           Instead it only supports the capturing of Bukkit commands, which can be seen with ``mc.runCommandBlocking("help Bukkit").split("\\n")``
+           Instead it only supports the capturing of Bukkit commands, which can be seen with
+           ``mc.runCommandBlocking("help Bukkit").split("\\n")``
 
         :param command: the command without the slash ``/``
         :type command: str

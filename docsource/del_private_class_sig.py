@@ -25,8 +25,8 @@ def process_signature(app, what, name, obj, options, signature, return_annotatio
         args = signature.split(",")
         types = [sig.split(":")[1] for sig in args if ":" in sig]
         lasts = [t.split(".")[-1] if "." in t else t for t in types]
-        lasts = [l.strip() for l in lasts]
-        if classname.startswith("_") or any(l.startswith("_") for l in lasts):
+        lasts = [last.strip() for last in lasts]
+        if classname.startswith("_") or any(last.startswith("_") for last in lasts):
             print(f"Delete signature of {classname}")
             signature = ""
 

@@ -1,0 +1,106 @@
+{
+ "requests": [
+  [
+   "setBlock",
+   {
+    "info": {
+     "blockData": "[part=head,facing=north]",
+     "blockType": "blue_bed"
+    },
+    "pos": {
+     "y": 64,
+     "z": -1
+    }
+   }
+  ],
+  [
+   "setBlock",
+   {
+    "info": {
+     "blockData": "[part=foot,facing=north]",
+     "blockType": "blue_bed"
+    },
+    "pos": {
+     "y": 64
+    }
+   }
+  ],
+  [
+   "setBlock",
+   {
+    "info": {
+     "blockData": "[rotation=0]",
+     "blockType": "oak_sign"
+    },
+    "pos": {
+     "x": 1,
+     "y": 64
+    }
+   }
+  ],
+  [
+   "runCommandWithOptions",
+   {
+    "command": "data merge block 1 64 0 {front_text:{messages:[\"{text:\\\"Hello\\\"}\",\"{text:\\\"World\\\"}\",\"{text:\\\"\\\"}\",\"{text:\\\"\\\"}\"],has_glowing_text:0b,color:\"black\"},back_text:{messages:[\"{text:\\\"\\\"}\",\"{text:\\\"\\\"}\",\"{text:\\\"\\\"}\",\"{text:\\\"\\\"}\"],has_glowing_text:0b,color:\"black\"}}"
+   }
+  ],
+  [
+   "setBlock",
+   {
+    "info": {
+     "blockData": "[rotation=0]",
+     "blockType": "oak_sign"
+    },
+    "pos": {
+     "x": 2,
+     "y": 64
+    }
+   }
+  ],
+  [
+   "runCommandWithOptions",
+   {
+    "command": "data merge block 2 64 0 {front_text:{messages:[\"{text:\\\"a\\\"}\",\"{text:\\\"b\\\",color:\\\"red\\\"}\",\"{text:\\\"\\\"}\",\"{text:\\\"\\\"}\"],has_glowing_text:1b,color:\"green\"},back_text:{messages:[\"{text:\\\"\\\"}\",\"{text:\\\"\\\"}\",\"{text:\\\"\\\"}\",\"{text:\\\"\\\"}\"],has_glowing_text:1b,color:\"green\"}}"
+   }
+  ],
+  [
+   "setBlock",
+   {
+    "info": {
+     "blockData": "[facing=\"east\"]",
+     "blockType": "oak_wall_sign"
+    },
+    "pos": {
+     "x": 3,
+     "y": 64
+    }
+   }
+  ],
+  [
+   "runCommandWithOptions",
+   {
+    "command": "data merge block 3 64 0 {front_text:{messages:[\"{text:\\\"x\\\"}\",\"{text:\\\"\\\"}\",\"{text:\\\"\\\"}\",\"{text:\\\"\\\"}\"],has_glowing_text:0b,color:\"black\"},back_text:{messages:[\"{text:\\\"\\\"}\",\"{text:\\\"\\\"}\",\"{text:\\\"\\\"}\",\"{text:\\\"\\\"}\"],has_glowing_text:0b,color:\"black\"}}"
+   }
+  ],
+  [
+   "setBlock",
+   {
+    "info": {
+     "blockData": "[rotation=4]",
+     "blockType": "spruce_hanging_sign"
+    },
+    "pos": {
+     "x": 4,
+     "y": 64
+    }
+   }
+  ],
+  [
+   "runCommandWithOptions",
+   {
+    "command": "data merge block 4 64 0 {front_text:{messages:[\"{text:\\\"y\\\"}\",\"{text:\\\"\\\"}\",\"{text:\\\"\\\"}\",\"{text:\\\"\\\"}\"],has_glowing_text:0b,color:\"black\"},back_text:{messages:[\"{text:\\\"\\\"}\",\"{text:\\\"\\\"}\",\"{text:\\\"\\\"}\",\"{text:\\\"\\\"}\"],has_glowing_text:0b,color:\"black\"}}"
+   }
+  ]
+ ],
+ "result": null
+}

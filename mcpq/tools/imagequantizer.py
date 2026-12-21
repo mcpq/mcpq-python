@@ -24,10 +24,10 @@ def konvertiere_bild(
         Ein 2D Array, dessen Inhalt die Farbwerte 0 - 15 des umgewandelten Bildes sind.
     """
     try:
-        import imageio
-        import numpy
-        import PIL
-        import scipy
+        import imageio  # noqa: F401 (availability check)
+        import numpy  # noqa: F401 (availability check)
+        import PIL  # noqa: F401 (availability check)
+        import scipy  # noqa: F401 (availability check)
     except ImportError as exc:
         print("WARN: konvertiere_bild braucht zusätzliche Python Module!")
         print("Installiere sie mit: 'pip install numpy scipy imageio Pillow'")
@@ -45,19 +45,19 @@ def convert_image(
 ):
     try:
         import numpy as np
-        import scipy.ndimage as nd
-        from imageio import imread, imwrite
+        import scipy.ndimage as nd  # noqa: F401 (availability check)
+        from imageio import imread, imwrite  # noqa: F401 (availability check)
         from PIL import Image
     except ImportError as exc:
         print("WARN: Imagequantizer needs additional requirements!")
         print("Install with: 'pip install numpy scipy imageio Pillow'")
         raise exc
-    if type(image) == str:
+    if type(image) is str:
         # read image as array
         img = imread(image)
-    elif type(image) == list:
+    elif type(image) is list:
         img = np.array(image)
-    elif type(image) == np.ndarray:
+    elif type(image) is np.ndarray:
         pass
     else:
         raise TypeError(
@@ -67,8 +67,8 @@ def convert_image(
 
     # resize if new size is given
     if newsize is not None:
-        assert type(newsize) == tuple and len(newsize) == 2
-        assert type(newsize[0]) == int and type(newsize[1]) == int
+        assert type(newsize) is tuple and len(newsize) == 2
+        assert type(newsize[0]) is int and type(newsize[1]) is int
         assert newsize[0] > 0 and newsize[1] > 0
         img = np.array(Image.fromarray(img).resize(newsize))
 

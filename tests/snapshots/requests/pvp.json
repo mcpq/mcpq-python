@@ -1,0 +1,62 @@
+{
+ "requests": [
+  [
+   "accessWorlds",
+   {}
+  ],
+  [
+   "accessWorlds",
+   {}
+  ],
+  [
+   "accessWorlds",
+   {}
+  ],
+  [
+   "accessWorlds",
+   {}
+  ],
+  [
+   "accessWorlds",
+   {
+    "worlds": [
+     {
+      "info": {},
+      "name": "world"
+     },
+     {
+      "info": {},
+      "name": "world_nether"
+     },
+     {
+      "info": {},
+      "name": "world_the_end"
+     }
+    ]
+   }
+  ],
+  [
+   "accessWorlds",
+   {
+    "worlds": [
+     {
+      "info": {
+       "pvp": true
+      },
+      "name": "world_nether"
+     }
+    ]
+   }
+  ],
+  [
+   "accessWorlds",
+   {}
+  ]
+ ],
+ "result": [
+  true,
+  true,
+  true,
+  true
+ ]
+}

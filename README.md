@@ -4,7 +4,7 @@
 [![license: lgpl](https://img.shields.io/badge/license-LGPL-purple)](https://github.com/mcpq/mcpq-python?tab=License-1-ov-file#readme)
 [![docs](https://img.shields.io/badge/docs-online-brightgreen)](https://mcpq.github.io/mcpq-python)
 [![plugin](https://img.shields.io/github/v/release/mcpq/mcpq-plugin?label=plugin&color=%2300b9c6)](https://github.com/mcpq/mcpq-plugin/releases)
-[![minecraft](https://img.shields.io/badge/minecraft-v1%2E20%2E1%2B-blue?color=%2300b9c6)](https://github.com/mcpq/mcpq-plugin?tab=readme-ov-file#versions)
+[![minecraft](https://img.shields.io/badge/minecraft-v1%2E21%2E1%2B-blue?color=%2300b9c6)](https://github.com/mcpq/mcpq-plugin?tab=readme-ov-file#versions)
 [![downloads](https://img.shields.io/pypi/dm/mcpq)](https://pypi.org/project/mcpq/)
 [![stars](https://img.shields.io/github/stars/mcpq/mcpq-python?style=social)](https://github.com/mcpq/mcpq-python)
 
@@ -60,9 +60,9 @@ for i in range(4):
 You can explore the full documentation for the library by visiting [the docs](https://mcpq.github.io/mcpq-python/), which hosts the *latest released version*.
 
 Only the most recent version of the documentation is published there. 
-If you need to view older versions, you can use `git checkout vX.Y.Z` to switch to a desired release, then run `make show_docs` to serve the `docs` folder locally at `localhost:8000`.
+If you need to view older versions, you can use `git checkout vX.Y.Z` to switch to a desired release, then run `uv run nox -s serve_docs` to serve the `docs` folder locally at `localhost:8000`.
 
-For documentation related to *non-tagged commits*, run `make live_docs` to build the docs first, as the `docs` folder is only committed for tagged releases.
+For documentation related to *non-tagged commits*, run `uv run nox -s docs serve_docs` to build and serve the docs, as the `docs` folder is only committed for tagged releases.
 
 
 ## Versions
@@ -82,7 +82,7 @@ In other words, the first two numbers (`major.minor`) refer to the [plugin](http
 This Python library *should* work for any newer versions of the plugin if everything works out and no breaking changes are introduced, at least across *minor* versions (see [table](https://github.com/mcpq/mcpq-plugin?tab=readme-ov-file#versions)).
 On the other hand, the library will most likely not work for older versions of the plugin, especially not across *major* versions.
 
-TLDR; make sure the first 2 numbers (`major.minor`) of the library version are the same as the plugin's and choose the last number as high as possible.
+TLDR; the first number (`major`) of library and plugin must be the same, and the plugin version must be at least the library's `major.minor` (e.g. library 2.0.3 works with any plugin 2.X); preferably use the newest versions of both.
 
 
 ## Build Instructions
@@ -92,13 +92,40 @@ The library is currently [published on PyPI](https://pypi.org/project/mcpq/). Th
 You can also install this package directly by using `pip install git+https://github.com/mcpq/mcpq-python.git@<tag/branch>` to install it directly from Github (`git` is required for this).
 If you cloned the repository already then `pip install .` can be used.
 
-Building the library locally can be done by using `python -m build`, which will build the wheel and dist packages in `dist/*`.
+Building the library locally can be done by using `uv build` (or `nox -s build`, which also checks the result with twine), which will build the wheel and dist packages in `dist/*`.
 Afterwards the tar file can be installed with pip: `pip install mcpq-0.0.0.tar.gz`.
 
 If you want to play around with the library itself you can also clone the repository as [git submodule](https://git-scm.com/book/en/v2/Git-Tools-Submodules).
 
 If you want to rebuild the protobuf files, for example, because you switched to a new `major` version of the [protocol](https://github.com/mcpq/mcpq-proto), first clone the `proto` submodule with `git submodule update --init --recursive`, then `cd` into the directory and `git checkout <tag>` the version you want to use.
-Afterwards you can use `make proto` to re-build the stubs.
+Afterwards you can use `nox -s proto` to re-build the stubs.
+
+
+## Development
+
+The project uses [uv](https://docs.astral.sh/uv/) for the environment, [nox](https://nox.thea.codes/) as task runner and [prek](https://github.com/j178/prek) (or pre-commit) for the commit hooks (ruff, fast tests):
+
+```bash
+uv sync                                 # create .venv with all development dependencies
+prek install                            # install the commit hooks
+uv run pytest --without-integration     # fast tests (no Minecraft server needed)
+MCPQ_KEEP_SERVER=1 uv run nox -s smoke  # integration tests on the newest Paper server (downloaded once, kept running)
+uv run nox                              # full matrix of Python, Minecraft, plugin and dependency versions (slow)
+uv run nox -s typecheck                 # type check (basedpyright), fails only on errors not in .basedpyright/baseline.json
+uv run nox -l                           # all sessions, including docs, proto, lark, build, bench, upload
+```
+
+On the newest Minecraft version, nox also installs a fake-player plugin ([FakePlayerPlugin](https://hangar.papermc.io/Janky-Development/FakePlayerPlugin), pinned version and hash in `noxfile.py`), so the tests that need an online player run without a real player.
+`uv sync` installs the `dev` dependency group (pytest, nox, ruff, ...) by default.
+Tasks run as nox sessions, each in its own environment, e.g. `uv run nox -s docs`; `uv run nox -s serve_docs` serves the built docs on `localhost:8000`.
+`uv run nox -s proto` and `uv run nox -s lark` regenerate the gRPC stubs and the SNBT parser with the pinned tool versions (Python 3.10).
+
+### Releasing
+
+1. Bump the version in `pyproject.toml`.
+2. `uv run nox -s docs build` builds the documentation into `docs/` and the packages into `dist/` (checked with twine).
+3. Commit (including `docs/`) and tag the release.
+4. `uv run nox -s upload -- testpypi` uploads to TestPyPI; after checking the package there, `uv run nox -s upload -- pypi` uploads to PyPI (tokens in `~/.pypirc`).
 
 
 ## License

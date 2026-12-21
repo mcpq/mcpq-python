@@ -2,8 +2,7 @@ import importlib.metadata as _metalib
 import logging as _logging
 
 # get this logger with: logging.getLogger("mcpq")
-# and set the level either with basicConfig or specifically:
-# logging.getLogger("mcpq").setLevel(logging.DEBUG)
+# and set its level with: logging.getLogger("mcpq").setLevel(logging.DEBUG)
 logger: _logging.Logger = _logging.getLogger("mcpq")
 if not logger.hasHandlers():
     handler = _logging.StreamHandler()
@@ -11,6 +10,9 @@ if not logger.hasHandlers():
     formatter = _logging.Formatter("%(levelname)s:%(message)s")
     handler.setFormatter(formatter)
     logger.addHandler(handler)
+    # shown once even if the user also configures the root logger (e.g. logging.basicConfig);
+    # to change how mcpq logs, configure logging.getLogger("mcpq") itself
+    logger.propagate = False
 
 if logger.level == _logging.NOTSET:
     logger.setLevel(_logging.WARNING)

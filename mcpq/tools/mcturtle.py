@@ -11,10 +11,12 @@ def _sign(num: int | float) -> float:
 
 
 class Turtle:
-    """Turtle is a construct that can move precisely in 3D while drawing a line behind it on the Minecraft server made of blocks.
+    """Turtle is a construct that can move precisely in 3D while drawing a line behind it on the
+    Minecraft server made of blocks.
     It is inspired by the Python turtle module.
 
-    The turtle takes three optional arguments, which will be set to the following defaults if not otherwise specified:
+    The turtle takes three optional arguments, which will be set to the following defaults if not
+    otherwise specified:
 
     - `mc` will be initialized with a connection to localhost
 
@@ -321,7 +323,7 @@ class Turtle:
 
     def stop_batch_mode(self) -> Turtle:
         if self._batch_time == 0.0:
-            return
+            return self
         self._paint = self._old_paint
         self._batch_time = 0.0
         self._batching_thread.join()

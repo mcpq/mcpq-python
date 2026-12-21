@@ -14,9 +14,9 @@ RED = "§c"
 PURPLE = "§d"
 YELLOW = "§e"
 WHITE = "§f"
-MINECOIN_GOLD = "§g"
+MINECOIN_GOLD = "§g"  # Bedrock Edition only, shows as plain text on Java servers
 
-UNDERLINED = "§u"
+UNDERLINED = "§n"
 BOLD = "§l"
 ITALIC = "§o"
 STRIKETHROUGH = "§m"

@@ -5,11 +5,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Minecraft Protobuf Queries (MCPQ) Python Client Library &#8212; MCPQ 2.0.2 documentation</title>
-    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=a746c00c" />
-    <link rel="stylesheet" type="text/css" href="_static/agogo.css?v=8513425a" />
-    <script src="_static/documentation_options.js?v=c2377ec0"></script>
-    <script src="_static/doctools.js?v=9a2dae69"></script>
+    <title>Minecraft Protobuf Queries (MCPQ) Python Client Library &#8212; MCPQ 2.0.3 documentation</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="_static/agogo.css?v=08520df9" />
+    <script src="_static/documentation_options.js?v=664ffad9"></script>
+    <script src="_static/doctools.js?v=9bcbadda"></script>
     <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
@@ -18,7 +18,7 @@
     <div class="header-wrapper" role="banner">
       <div class="header">
         <div class="headertitle"><a
-          href="index.html">MCPQ 2.0.2 documentation</a></div>
+          href="index.html">MCPQ 2.0.3 documentation</a></div>
         <div class="rel" role="navigation" aria-label="Related">
           <a href="classes/minecraft.html" title="&lt;no title&gt;"
              accesskey="N">next</a> |
@@ -59,20 +59,20 @@
 <div><p>Some of the extra features in <code class="docutils literal notranslate"><span class="pre">mcpq.tools</span></code> need additional dependencies, if you want to use them install with: <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">mcpq[tools]</span></code></p>
 </div></blockquote>
 <p>Get coding and checkout <a class="reference external" href="https://mcpq.github.io/mcpq-python/">the docs</a> for more examples!</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">mcpq</span> <span class="kn">import</span> <span class="n">Minecraft</span><span class="p">,</span> <span class="n">Vec3</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">mcpq</span><span class="w"> </span><span class="kn">import</span> <span class="n">Minecraft</span><span class="p">,</span> <span class="n">Vec3</span>
 
 <span class="n">mc</span> <span class="o">=</span> <span class="n">Minecraft</span><span class="p">()</span>  <span class="c1"># connect to server on localhost</span>
 
-<span class="n">mc</span><span class="o">.</span><span class="n">postToChat</span><span class="p">(</span><span class="s2">&quot;Hello Minecraft!&quot;</span><span class="p">)</span>
+<span class="n">mc</span><span class="o">.</span><span class="n">postToChat</span><span class="p">(</span><span class="s2">"Hello Minecraft!"</span><span class="p">)</span>
 <span class="n">pos</span> <span class="o">=</span> <span class="n">Vec3</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>  <span class="c1"># origin of world, coordinates x, y and z = 0</span>
 <span class="n">block</span> <span class="o">=</span> <span class="n">mc</span><span class="o">.</span><span class="n">getBlock</span><span class="p">(</span><span class="n">pos</span><span class="p">)</span>  <span class="c1"># get block at origin</span>
-<span class="n">mc</span><span class="o">.</span><span class="n">setBlock</span><span class="p">(</span><span class="s2">&quot;obsidian&quot;</span><span class="p">,</span> <span class="n">pos</span><span class="p">)</span>  <span class="c1"># replace block with obsidian</span>
-<span class="n">mc</span><span class="o">.</span><span class="n">postToChat</span><span class="p">(</span><span class="s2">&quot;Replaced&quot;</span><span class="p">,</span> <span class="n">block</span><span class="p">,</span> <span class="s2">&quot;with obsidian at&quot;</span><span class="p">,</span> <span class="n">pos</span><span class="p">)</span>
+<span class="n">mc</span><span class="o">.</span><span class="n">setBlock</span><span class="p">(</span><span class="s2">"obsidian"</span><span class="p">,</span> <span class="n">pos</span><span class="p">)</span>  <span class="c1"># replace block with obsidian</span>
+<span class="n">mc</span><span class="o">.</span><span class="n">postToChat</span><span class="p">(</span><span class="s2">"Replaced"</span><span class="p">,</span> <span class="n">block</span><span class="p">,</span> <span class="s2">"with obsidian at"</span><span class="p">,</span> <span class="n">pos</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>A good place to start is the turtle module:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">mcpq</span> <span class="kn">import</span> <span class="n">Minecraft</span><span class="p">,</span> <span class="n">Vec3</span>
-<span class="kn">from</span> <span class="nn">mcpq.tools</span> <span class="kn">import</span> <span class="n">Turtle</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">mcpq</span><span class="w"> </span><span class="kn">import</span> <span class="n">Minecraft</span><span class="p">,</span> <span class="n">Vec3</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mcpq.tools</span><span class="w"> </span><span class="kn">import</span> <span class="n">Turtle</span>
 
 <span class="n">mc</span> <span class="o">=</span> <span class="n">Minecraft</span><span class="p">()</span>  <span class="c1"># connect to server on localhost</span>
 <span class="n">t</span> <span class="o">=</span> <span class="n">Turtle</span><span class="p">(</span><span class="n">mc</span><span class="p">)</span>  <span class="c1"># spawn turtle at player position</span>
@@ -87,8 +87,8 @@
 <h2>Documentation<a class="headerlink" href="#documentation" title="Link to this heading">¶</a></h2>
 <p>You can explore the full documentation for the library by visiting <a class="reference external" href="https://mcpq.github.io/mcpq-python/">the docs</a>, which hosts the <em>latest released version</em>.</p>
 <p>Only the most recent version of the documentation is published there.
-If you need to view older versions, you can use <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">checkout</span> <span class="pre">vX.Y.Z</span></code> to switch to a desired release, then run <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">show_docs</span></code> to serve the <code class="docutils literal notranslate"><span class="pre">docs</span></code> folder locally at <code class="docutils literal notranslate"><span class="pre">localhost:8000</span></code>.</p>
-<p>For documentation related to <em>non-tagged commits</em>, run <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">live_docs</span></code> to build the docs first, as the <code class="docutils literal notranslate"><span class="pre">docs</span></code> folder is only committed for tagged releases.</p>
+If you need to view older versions, you can use <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">checkout</span> <span class="pre">vX.Y.Z</span></code> to switch to a desired release, then run <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">nox</span> <span class="pre">-s</span> <span class="pre">serve_docs</span></code> to serve the <code class="docutils literal notranslate"><span class="pre">docs</span></code> folder locally at <code class="docutils literal notranslate"><span class="pre">localhost:8000</span></code>.</p>
+<p>For documentation related to <em>non-tagged commits</em>, run <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">nox</span> <span class="pre">-s</span> <span class="pre">docs</span> <span class="pre">serve_docs</span></code> to build and serve the docs, as the <code class="docutils literal notranslate"><span class="pre">docs</span></code> folder is only committed for tagged releases.</p>
 </section>
 <section id="versions">
 <h2>Versions<a class="headerlink" href="#versions" title="Link to this heading">¶</a></h2>
@@ -105,18 +105,44 @@ If you need to view older versions, you can use <code class="docutils literal no
 </div></blockquote>
 <p>This Python library <em>should</em> work for any newer versions of the plugin if everything works out and no breaking changes are introduced, at least across <em>minor</em> versions (see <a class="reference external" href="https://github.com/mcpq/mcpq-plugin?tab=readme-ov-file#versions">table</a>).
 On the other hand, the library will most likely not work for older versions of the plugin, especially not across <em>major</em> versions.</p>
-<p>TLDR; make sure the first 2 numbers (<code class="docutils literal notranslate"><span class="pre">major.minor</span></code>) of the library version are the same as the plugin’s and choose the last number as high as possible.</p>
+<p>TLDR; the first number (<code class="docutils literal notranslate"><span class="pre">major</span></code>) of library and plugin must be the same, and the plugin version must be at least the library’s <code class="docutils literal notranslate"><span class="pre">major.minor</span></code> (e.g. library 2.0.3 works with any plugin 2.X); preferably use the newest versions of both.</p>
 </section>
 <section id="build-instructions">
 <h2>Build Instructions<a class="headerlink" href="#build-instructions" title="Link to this heading">¶</a></h2>
 <p>The library is currently <a class="reference external" href="https://pypi.org/project/mcpq/">published on PyPI</a>. The package can be downloaded from there with <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">mcpq</span></code>.</p>
 <p>You can also install this package directly by using <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">git+https://github.com/mcpq/mcpq-python.git&#64;&lt;tag/branch&gt;</span></code> to install it directly from Github (<code class="docutils literal notranslate"><span class="pre">git</span></code> is required for this).
 If you cloned the repository already then <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">.</span></code> can be used.</p>
-<p>Building the library locally can be done by using <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">build</span></code>, which will build the wheel and dist packages in <code class="docutils literal notranslate"><span class="pre">dist/*</span></code>.
+<p>Building the library locally can be done by using <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">build</span></code> (or <code class="docutils literal notranslate"><span class="pre">nox</span> <span class="pre">-s</span> <span class="pre">build</span></code>, which also checks the result with twine), which will build the wheel and dist packages in <code class="docutils literal notranslate"><span class="pre">dist/*</span></code>.
 Afterwards the tar file can be installed with pip: <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">mcpq-0.0.0.tar.gz</span></code>.</p>
 <p>If you want to play around with the library itself you can also clone the repository as <a class="reference external" href="https://git-scm.com/book/en/v2/Git-Tools-Submodules">git submodule</a>.</p>
 <p>If you want to rebuild the protobuf files, for example, because you switched to a new <code class="docutils literal notranslate"><span class="pre">major</span></code> version of the <a class="reference external" href="https://github.com/mcpq/mcpq-proto">protocol</a>, first clone the <code class="docutils literal notranslate"><span class="pre">proto</span></code> submodule with <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">submodule</span> <span class="pre">update</span> <span class="pre">--init</span> <span class="pre">--recursive</span></code>, then <code class="docutils literal notranslate"><span class="pre">cd</span></code> into the directory and <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">checkout</span> <span class="pre">&lt;tag&gt;</span></code> the version you want to use.
-Afterwards you can use <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">proto</span></code> to re-build the stubs.</p>
+Afterwards you can use <code class="docutils literal notranslate"><span class="pre">nox</span> <span class="pre">-s</span> <span class="pre">proto</span></code> to re-build the stubs.</p>
+</section>
+<section id="development">
+<h2>Development<a class="headerlink" href="#development" title="Link to this heading">¶</a></h2>
+<p>The project uses <a class="reference external" href="https://docs.astral.sh/uv/">uv</a> for the environment, <a class="reference external" href="https://nox.thea.codes/">nox</a> as task runner and <a class="reference external" href="https://github.com/j178/prek">prek</a> (or pre-commit) for the commit hooks (ruff, fast tests):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>sync<span class="w">                                 </span><span class="c1"># create .venv with all development dependencies</span>
+prek<span class="w"> </span>install<span class="w">                            </span><span class="c1"># install the commit hooks</span>
+uv<span class="w"> </span>run<span class="w"> </span>pytest<span class="w"> </span>--without-integration<span class="w">     </span><span class="c1"># fast tests (no Minecraft server needed)</span>
+<span class="nv">MCPQ_KEEP_SERVER</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>uv<span class="w"> </span>run<span class="w"> </span>nox<span class="w"> </span>-s<span class="w"> </span>smoke<span class="w">  </span><span class="c1"># integration tests on the newest Paper server (downloaded once, kept running)</span>
+uv<span class="w"> </span>run<span class="w"> </span>nox<span class="w">                              </span><span class="c1"># full matrix of Python, Minecraft, plugin and dependency versions (slow)</span>
+uv<span class="w"> </span>run<span class="w"> </span>nox<span class="w"> </span>-s<span class="w"> </span>typecheck<span class="w">                 </span><span class="c1"># type check (basedpyright), fails only on errors not in .basedpyright/baseline.json</span>
+uv<span class="w"> </span>run<span class="w"> </span>nox<span class="w"> </span>-l<span class="w">                           </span><span class="c1"># all sessions, including docs, proto, lark, build, bench, upload</span>
+</pre></div>
+</div>
+<p>On the newest Minecraft version, nox also installs a fake-player plugin (<a class="reference external" href="https://hangar.papermc.io/Janky-Development/FakePlayerPlugin">FakePlayerPlugin</a>, pinned version and hash in <code class="docutils literal notranslate"><span class="pre">noxfile.py</span></code>), so the tests that need an online player run without a real player.
+<code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">sync</span></code> installs the <code class="docutils literal notranslate"><span class="pre">dev</span></code> dependency group (pytest, nox, ruff, …) by default.
+Tasks run as nox sessions, each in its own environment, e.g. <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">nox</span> <span class="pre">-s</span> <span class="pre">docs</span></code>; <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">nox</span> <span class="pre">-s</span> <span class="pre">serve_docs</span></code> serves the built docs on <code class="docutils literal notranslate"><span class="pre">localhost:8000</span></code>.
+<code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">nox</span> <span class="pre">-s</span> <span class="pre">proto</span></code> and <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">nox</span> <span class="pre">-s</span> <span class="pre">lark</span></code> regenerate the gRPC stubs and the SNBT parser with the pinned tool versions (Python 3.10).</p>
+<section id="releasing">
+<h3>Releasing<a class="headerlink" href="#releasing" title="Link to this heading">¶</a></h3>
+<ol class="arabic simple">
+<li><p>Bump the version in <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">nox</span> <span class="pre">-s</span> <span class="pre">docs</span> <span class="pre">build</span></code> builds the documentation into <code class="docutils literal notranslate"><span class="pre">docs/</span></code> and the packages into <code class="docutils literal notranslate"><span class="pre">dist/</span></code> (checked with twine).</p></li>
+<li><p>Commit (including <code class="docutils literal notranslate"><span class="pre">docs/</span></code>) and tag the release.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">nox</span> <span class="pre">-s</span> <span class="pre">upload</span> <span class="pre">--</span> <span class="pre">testpypi</span></code> uploads to TestPyPI; after checking the package there, <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">nox</span> <span class="pre">-s</span> <span class="pre">upload</span> <span class="pre">--</span> <span class="pre">pypi</span></code> uploads to PyPI (tokens in <code class="docutils literal notranslate"><span class="pre">~/.pypirc</span></code>).</p></li>
+</ol>
+</section>
 </section>
 <section id="license">
 <h2>License<a class="headerlink" href="#license" title="Link to this heading">¶</a></h2>
@@ -146,6 +172,7 @@ Checkout <a class="reference external" href="https://fossa.com/blog/open-source-
 <li class="toctree-l2"><a class="reference internal" href="#documentation">Documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#versions">Versions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#build-instructions">Build Instructions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#development">Development</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#license">License</a></li>
 </ul>
 </li>
@@ -195,7 +222,7 @@ Checkout <a class="reference external" href="https://fossa.com/blog/open-source-
           
     <div class="footer" role="contentinfo">
     &#169; Copyright 2024, Felix Wallner.
-      Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 8.0.2.
+      Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 8.1.3.
     </div>
         </div>
         <div class="clearer"></div>

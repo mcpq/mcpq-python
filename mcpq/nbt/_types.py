@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import string
 from collections import UserDict, UserList
-from collections.abc import Mapping
-from typing import Any, Iterable, MutableMapping, MutableSequence, TypeAlias
+from collections.abc import Iterable, Mapping, MutableMapping, MutableSequence
+from typing import Any, Literal, TypeAlias, TypeVar
 
 NONQUOTABLE_STR = string.digits + string.ascii_letters + "_-.+"
 
@@ -145,8 +145,10 @@ class NbtDouble(float):
 
 
 class NbtList(UserList):
-    """:class:`NbtList` behaves like a python list with the exception that all its elements must have the same nbt type.
-    When the list is empty any nbt type can be added but once an element was added the list (and conversions) are defined by the first element's type.
+    """:class:`NbtList` behaves like a python list with the exception that all its elements must
+    have the same nbt type.
+    When the list is empty any nbt type can be added but once an element was added the list (and
+    conversions) are defined by the first element's type.
     """
 
     def _convert_same_type(self, value):
@@ -176,7 +178,7 @@ class NbtList(UserList):
                 return False
         if len(self) != len(value):
             return False
-        for v, o in zip(self, value):
+        for v, o in zip(self, value, strict=False):
             if isinstance(v, bool) and isinstance(o, NbtByte):
                 if (v is True and o != 1) or (v is False and o != 0):
                     break
@@ -208,7 +210,7 @@ class NbtList(UserList):
             inner = ",".join(str(item) for item in iter(self))
         return f"[{inner}]"
 
-    def _check_no_cast_value(self, value: Any, /, dtype: type | None | False = False):
+    def _check_no_cast_value(self, value: Any, /, dtype: type | None | Literal[False] = False):
         v_dtype = type(value)
         has_dtype = self.dtype if dtype is False else dtype
         if has_dtype is None or has_dtype is v_dtype or (has_dtype is NbtByte and v_dtype is bool):
@@ -217,7 +219,8 @@ class NbtList(UserList):
             raise TypeError(f"Tried adding type {v_dtype.__name__} to {self.__class__.__name__}")
         else:
             raise TypeError(
-                f"Tried adding type {v_dtype.__name__} to NbtList, but already contained type {has_dtype.__name__}"
+                f"Tried adding type {v_dtype.__name__} to NbtList, but already contained type "
+                f"{has_dtype.__name__}"
             )
 
     def __setitem__(self, index: int, value: Any):
@@ -294,8 +297,12 @@ class NbtList(UserList):
         return TypedListView(self, NbtLongArray)
 
 
-class TypedListView(MutableSequence):
-    """A generic view of :class:`NbtList` that enforces values to be of a specific type and subclass of :class:`list`."""
+_V = TypeVar("_V")  # element type of the typed views
+
+
+class TypedListView(MutableSequence[_V]):
+    """A generic view of :class:`NbtList` that enforces values to be of a specific type and
+    subclass of :class:`list`."""
 
     def __init__(self, data: NbtList, dtype: type[NbtType]):
         self._data = data
@@ -374,8 +381,9 @@ class NbtLongArray(NbtList):
         return NbtLong
 
 
-class TypedCompoundView(MutableMapping):
-    """A generic view of :class:`NbtCompound` that enforces values to be of a specific type and subclass of :class:`dict`."""
+class TypedCompoundView(MutableMapping[str, _V]):
+    """A generic view of :class:`NbtCompound` that enforces values to be of a specific type and
+    subclass of :class:`dict`."""
 
     def __init__(self, compound: NbtCompound, dtype: type[NbtType]):
         self._compound = compound
@@ -407,7 +415,8 @@ class TypedCompoundView(MutableMapping):
 class NbtCompound(UserDict[str, Any]):
     """The definitive class for parsing and manipulating NBT-format_ data.
     It can be used like a python dict with the exception that its keys must be strings.
-    It can also be passed a dict at initialization which will be automatically converted (see convertion rules below).
+    It can also be passed a dict at initialization which will be automatically converted (see
+    convertion rules below).
 
     Alias :class:`NBT` of :class:`NbtCompound`.
 
@@ -443,7 +452,7 @@ class NbtCompound(UserDict[str, Any]):
        # to enforce a certain type during conversion use the corresponding property:
        nbt.string["string_key"] = "1b"  # will STAY a string `"1b"` and not be converted
        nbt.string["key"] = {"text": "hi"}  # will be converted to string, not compound
-       nbt.byte_array["key"] = [1,2,3]  # will be converted to byte-array instead of nbt-list of int
+       nbt.byte_array["key"] = [1,2,3]  # converted to byte-array instead of nbt-list of int
        nbt.short["short_key"] = 1  # will be converted to short, not int
 
        # types are also checked on equality checks of compounds and lists:
@@ -464,7 +473,7 @@ class NbtCompound(UserDict[str, Any]):
        # this can then be used for commands or other operations, for example:
        # to remove the AI and remove sound from a cow spawned at 0 0
        nbt = NBT({"NoAI": "1b", "Silent": "1b"})
-       cow = mc.spawnEntity("cow", mc.getHeighestPos(0, 0).up())
+       cow = mc.spawnEntity("cow", mc.getHighestPos(0, 0).up())
        cow.runCommand(f"data merge entity @s {nbt}")
     """
 
@@ -567,7 +576,8 @@ class NbtCompound(UserDict[str, Any]):
 
     def get_or_create_nbt(self, key: str) -> NbtCompound:
         """Get an existing or create a :class:`NbtCompound` at key `key`.
-        Equivalent to ``self[key]`` if key is a :class:`NbtCompound`, otherwise overwrite with new compound and return it.
+        Equivalent to ``self[key]`` if key is a :class:`NbtCompound`, otherwise overwrite with new
+        compound and return it.
 
         :param key: key to get or create compound at
         :type key: str
@@ -580,7 +590,8 @@ class NbtCompound(UserDict[str, Any]):
 
     def get_or_create_list(self, key: str) -> NbtList:
         """Get an existing or create a :class:`NbtList` at key `key`.
-        Equivalent to ``self[key]`` if key is a :class:`NbtList`, otherwise overwrite with new list and return it.
+        Equivalent to ``self[key]`` if key is a :class:`NbtList`, otherwise overwrite with new list
+        and return it.
 
         :param key: key to get or create list at
         :type key: str
@@ -645,11 +656,15 @@ class NbtCompound(UserDict[str, Any]):
 
 
 class ComponentData(NbtCompound):
-    """:class:`ComponentData` subclasses and behaves exactly like :class:`NBT` with the only difference being its string representation:
-    Instead of ``{key1:value1,key2:value2}`` it is represented as ``[key1=value1,key2=value2]``, allowing it to represent the component-format_ on item, item stacks and block entities.
-    Additionally, the keys of :class:`ComponentData` may not contain characters that have to be quoted in NBT format and must be strings.
+    """:class:`ComponentData` subclasses and behaves exactly like :class:`NBT` with the only
+    difference being its string representation:
+    Instead of ``{key1:value1,key2:value2}`` it is represented as ``[key1=value1,key2=value2]``,
+    allowing it to represent the component-format_ on item, item stacks and block entities.
+    Additionally, the keys of :class:`ComponentData` may not contain characters that have to be
+    quoted in NBT format and must be strings.
 
-    Checkout :class:`Block` for an explanation and example on how to parse and write component data directly.
+    Checkout :class:`Block` for an explanation and example on how to parse and write component data
+    directly.
 
     .. _component-format: https://minecraft.wiki/w/Data_component_format
     """
@@ -679,7 +694,8 @@ class ComponentData(NbtCompound):
             raise ValueError(f"{key} is not a string, expecting all keys to be strings")
         if not all((k in NONQUOTABLE_STR) for k in key):
             raise ValueError(
-                f"components may not have quoted keys, got {key} (may only contain characters: a-zA-Z0-9_-.+)"
+                f"components may not have quoted keys, got {key} (may only contain characters: "
+                "a-zA-Z0-9_-.+)"
             )
         return UserDict.__setitem__(self, key, value)
 
@@ -733,7 +749,8 @@ def default_nbt(
         value = NbtList(value)
     else:
         raise ValueError(
-            f"{value} of type '{type(value).__name__}' cannot automatically be converted to nbt type"
+            f"{value} of type '{type(value).__name__}' cannot automatically be converted to nbt "
+            "type"
         )
     return value
 

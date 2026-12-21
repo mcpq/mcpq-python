@@ -5,11 +5,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>&lt;no title&gt; &#8212; MCPQ 2.0.2 documentation</title>
-    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=a746c00c" />
-    <link rel="stylesheet" type="text/css" href="../_static/agogo.css?v=8513425a" />
-    <script src="../_static/documentation_options.js?v=c2377ec0"></script>
-    <script src="../_static/doctools.js?v=9a2dae69"></script>
+    <title>&lt;no title&gt; &#8212; MCPQ 2.0.3 documentation</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/agogo.css?v=08520df9" />
+    <script src="../_static/documentation_options.js?v=664ffad9"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
@@ -19,7 +19,7 @@
     <div class="header-wrapper" role="banner">
       <div class="header">
         <div class="headertitle"><a
-          href="../index.html">MCPQ 2.0.2 documentation</a></div>
+          href="../index.html">MCPQ 2.0.3 documentation</a></div>
         <div class="rel" role="navigation" aria-label="Related">
           <a href="vec3.html" title="&lt;no title&gt;"
              accesskey="P">previous</a> |
@@ -50,50 +50,57 @@
 <dt class="sig sig-object py" id="mcpq.nbt.Block">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">Block</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcpq.nbt.Block" title="Link to this definition">¶</a></dt>
 <dd><p><a class="reference internal" href="#mcpq.nbt.Block" title="mcpq.nbt.Block"><code class="xref py py-class docutils literal notranslate"><span class="pre">Block</span></code></a> is a subtype of python <cite>str</cite>, so supports all standard string operations.
-Additionally, it supports methods to manipulate block <a class="reference internal" href="nbt.html#mcpq.nbt.ComponentData" title="mcpq.nbt.ComponentData"><code class="xref py py-class docutils literal notranslate"><span class="pre">ComponentData</span></code></a> in <a class="reference external" href="https://minecraft.wiki/w/Data_component_format">component-format</a> and name and namespace parts of a block.</p>
+Additionally, it supports methods to manipulate block <a class="reference internal" href="nbt.html#mcpq.nbt.ComponentData" title="mcpq.nbt.ComponentData"><code class="xref py py-class docutils literal notranslate"><span class="pre">ComponentData</span></code></a> in
+<a class="reference external" href="https://minecraft.wiki/w/Data_component_format">component-format</a> and name and namespace parts of a block.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>While the class is called <cite>Block</cite> it can also be used for items, item stacks and even entities in commands or for serialization.</p>
+<p>While the class is called <cite>Block</cite> it can also be used for items, item stacks and even
+entities in commands or for serialization.</p>
 </div>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">mcpq</span> <span class="kn">import</span> <span class="n">Minecraft</span><span class="p">,</span> <span class="n">Vec3</span><span class="p">,</span> <span class="n">Block</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">mcpq</span><span class="w"> </span><span class="kn">import</span> <span class="n">Minecraft</span><span class="p">,</span> <span class="n">Vec3</span><span class="p">,</span> <span class="n">Block</span>
 <span class="n">mc</span> <span class="o">=</span> <span class="n">Minecraft</span><span class="p">()</span>
 
 <span class="c1"># you can turn a normal string into a block like so:</span>
-<span class="n">block</span> <span class="o">=</span> <span class="n">Block</span><span class="p">(</span><span class="s2">&quot;namespace:name[componentkey1=componentvalue1]&quot;</span><span class="p">)</span>
-<span class="n">block</span> <span class="o">=</span> <span class="n">Block</span><span class="p">(</span><span class="s2">&quot;acacia_stairs[facing=east]&quot;</span><span class="p">)</span>  <span class="c1"># namespace &#39;minecraft:&#39; can be ommited</span>
+<span class="n">block</span> <span class="o">=</span> <span class="n">Block</span><span class="p">(</span><span class="s2">"namespace:name[componentkey1=componentvalue1]"</span><span class="p">)</span>
+<span class="n">block</span> <span class="o">=</span> <span class="n">Block</span><span class="p">(</span><span class="s2">"acacia_stairs[facing=east]"</span><span class="p">)</span>  <span class="c1"># namespace 'minecraft:' can be ommited</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">block</span><span class="p">)</span>
-<span class="c1"># &gt;&gt;&gt; &quot;acacia_stairs[facing=east]&quot;  # note, &#39;Block()&#39; is not shown, direct string</span>
+<span class="c1"># &gt;&gt;&gt; "acacia_stairs[facing=east]"  # note, 'Block()' is not shown, direct string</span>
 
 <span class="c1"># block comparison and ordering is always done on the id:</span>
-<span class="n">bs</span> <span class="o">=</span> <span class="p">[</span><span class="n">Block</span><span class="p">(</span><span class="s2">&quot;minecraft:stone&quot;</span><span class="p">),</span> <span class="n">Block</span><span class="p">(</span><span class="s2">&quot;other:block_name&quot;</span><span class="p">),</span> <span class="n">Block</span><span class="p">(</span><span class="s2">&quot;air&quot;</span><span class="p">),</span> <span class="n">Block</span><span class="p">(</span><span class="s2">&quot;another:name&quot;</span><span class="p">)]</span>
+<span class="n">bs</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="n">Block</span><span class="p">(</span><span class="s2">"minecraft:stone"</span><span class="p">),</span> <span class="n">Block</span><span class="p">(</span><span class="s2">"other:block_name"</span><span class="p">),</span> <span class="n">Block</span><span class="p">(</span><span class="s2">"air"</span><span class="p">),</span> <span class="n">Block</span><span class="p">(</span><span class="s2">"another:name"</span><span class="p">)</span>
+<span class="p">]</span>
 <span class="nb">print</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">bs</span><span class="p">))</span>
-<span class="c1"># &gt;&gt;&gt; [&#39;another:name&#39;, &#39;air&#39;, &#39;stone&#39;, &#39;other:block_name&#39;]</span>
-<span class="c1"># sorted first by namespace: &#39;another&#39;, &#39;minecraft&#39; and &#39;other&#39;</span>
-<span class="c1"># and then by name, so &#39;air&#39; &lt; &#39;stone&#39;</span>
+<span class="c1"># &gt;&gt;&gt; ['another:name', 'air', 'stone', 'other:block_name']</span>
+<span class="c1"># sorted first by namespace: 'another', 'minecraft' and 'other'</span>
+<span class="c1"># and then by name, so 'air' &lt; 'stone'</span>
 
 <span class="c1"># similarly comparison to strings with or without namespace will succeed</span>
 <span class="c1"># while component data is ignored for normal comparison</span>
-<span class="n">block</span> <span class="o">=</span> <span class="n">Block</span><span class="p">(</span><span class="s2">&quot;acacia_stairs[facing=east]&quot;</span><span class="p">)</span>
-<span class="k">assert</span> <span class="n">block</span> <span class="o">==</span> <span class="s2">&quot;acacia_stairs&quot;</span> <span class="ow">and</span> <span class="n">block</span> <span class="o">==</span> <span class="s2">&quot;minecraft:acacia_stairs&quot;</span>
+<span class="n">block</span> <span class="o">=</span> <span class="n">Block</span><span class="p">(</span><span class="s2">"acacia_stairs[facing=east]"</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">block</span> <span class="o">==</span> <span class="s2">"acacia_stairs"</span> <span class="ow">and</span> <span class="n">block</span> <span class="o">==</span> <span class="s2">"minecraft:acacia_stairs"</span>
 <span class="c1"># if you want to compare component data as well, use equals()</span>
-<span class="n">block</span><span class="o">.</span><span class="n">equals</span><span class="p">(</span><span class="s2">&quot;acacia_stairs&quot;</span><span class="p">)</span>  <span class="c1"># false</span>
-<span class="n">block</span><span class="o">.</span><span class="n">equals</span><span class="p">(</span><span class="s2">&quot;acacia_stairs[half=top,facing=east]&quot;</span><span class="p">)</span>  <span class="c1"># false</span>
-<span class="n">block</span><span class="o">.</span><span class="n">equals</span><span class="p">(</span><span class="s2">&quot;acacia_stairs[facing=east]&quot;</span><span class="p">)</span>  <span class="c1"># true</span>
-<span class="n">block</span><span class="o">.</span><span class="n">equals</span><span class="p">(</span><span class="s1">&#39;acacia_stairs[facing=&quot;east&quot;]&#39;</span><span class="p">)</span>  <span class="c1"># true</span>
+<span class="n">block</span><span class="o">.</span><span class="n">equals</span><span class="p">(</span><span class="s2">"acacia_stairs"</span><span class="p">)</span>  <span class="c1"># false</span>
+<span class="n">block</span><span class="o">.</span><span class="n">equals</span><span class="p">(</span><span class="s2">"acacia_stairs[half=top,facing=east]"</span><span class="p">)</span>  <span class="c1"># false</span>
+<span class="n">block</span><span class="o">.</span><span class="n">equals</span><span class="p">(</span><span class="s2">"acacia_stairs[facing=east]"</span><span class="p">)</span>  <span class="c1"># true</span>
+<span class="n">block</span><span class="o">.</span><span class="n">equals</span><span class="p">(</span><span class="s1">'acacia_stairs[facing="east"]'</span><span class="p">)</span>  <span class="c1"># true</span>
 </pre></div>
 </div>
-<p>Note that constructing a <a class="reference internal" href="#mcpq.nbt.Block" title="mcpq.nbt.Block"><code class="xref py py-class docutils literal notranslate"><span class="pre">Block</span></code></a> using the <code class="docutils literal notranslate"><span class="pre">Block(...)</span></code> constructor does <em>not</em> perform any checking at all, such that invalid or unknown blocks could be constructed.
-To actually check if the type of the block exists on the server, use the <code class="xref py py-class docutils literal notranslate"><span class="pre">MaterialFilter</span></code> class and use <a class="reference internal" href="#mcpq.nbt.Block.withData" title="mcpq.nbt.Block.withData"><code class="xref py py-func docutils literal notranslate"><span class="pre">withData()</span></code></a> and <a class="reference internal" href="#mcpq.nbt.Block.withMergeData" title="mcpq.nbt.Block.withMergeData"><code class="xref py py-func docutils literal notranslate"><span class="pre">withMergeData()</span></code></a> for setting component data on blocks:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">mcpq</span> <span class="kn">import</span> <span class="n">Minecraft</span>
+<p>Note that constructing a <a class="reference internal" href="#mcpq.nbt.Block" title="mcpq.nbt.Block"><code class="xref py py-class docutils literal notranslate"><span class="pre">Block</span></code></a> using the <code class="docutils literal notranslate"><span class="pre">Block(...)</span></code> constructor does <em>not</em> perform
+any checking at all, such that invalid or unknown blocks could be constructed.
+To actually check if the type of the block exists on the server, use the
+<code class="xref py py-class docutils literal notranslate"><span class="pre">MaterialFilter</span></code> class and use <a class="reference internal" href="#mcpq.nbt.Block.withData" title="mcpq.nbt.Block.withData"><code class="xref py py-func docutils literal notranslate"><span class="pre">withData()</span></code></a> and <a class="reference internal" href="#mcpq.nbt.Block.withMergeData" title="mcpq.nbt.Block.withMergeData"><code class="xref py py-func docutils literal notranslate"><span class="pre">withMergeData()</span></code></a> for setting
+component data on blocks:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">mcpq</span><span class="w"> </span><span class="kn">import</span> <span class="n">Minecraft</span>
 <span class="n">mc</span> <span class="o">=</span> <span class="n">Minecraft</span><span class="p">()</span>
 
 <span class="c1"># returns the block and raises an error if the block does not exist</span>
-<span class="n">block</span> <span class="o">=</span> <span class="n">mc</span><span class="o">.</span><span class="n">blocks</span><span class="o">.</span><span class="n">getById</span><span class="p">(</span><span class="s2">&quot;acacia_stairs&quot;</span><span class="p">)</span>
-<span class="c1"># similarly, if you want &quot;any wool block&quot; you could use</span>
-<span class="n">wool_block</span> <span class="o">=</span> <span class="n">mc</span><span class="o">.</span><span class="n">blocks</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">&quot;wool&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">first</span><span class="p">()</span>  <span class="c1"># returns None if no block exists</span>
+<span class="n">block</span> <span class="o">=</span> <span class="n">mc</span><span class="o">.</span><span class="n">blocks</span><span class="o">.</span><span class="n">getById</span><span class="p">(</span><span class="s2">"acacia_stairs"</span><span class="p">)</span>
+<span class="c1"># similarly, if you want "any wool block" you could use</span>
+<span class="n">wool_block</span> <span class="o">=</span> <span class="n">mc</span><span class="o">.</span><span class="n">blocks</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">"wool"</span><span class="p">)</span><span class="o">.</span><span class="n">first</span><span class="p">()</span>  <span class="c1"># returns None if no block exists</span>
 
 <span class="c1"># afterwards you can set the component data directly</span>
-<span class="n">waterlogged_block</span> <span class="o">=</span> <span class="n">block</span><span class="o">.</span><span class="n">withData</span><span class="p">({</span><span class="s2">&quot;waterlogged&quot;</span><span class="p">:</span> <span class="kc">True</span><span class="p">})</span>
+<span class="n">waterlogged_block</span> <span class="o">=</span> <span class="n">block</span><span class="o">.</span><span class="n">withData</span><span class="p">({</span><span class="s2">"waterlogged"</span><span class="p">:</span> <span class="kc">True</span><span class="p">})</span>
 </pre></div>
 </div>
 <p>Checkout <a class="reference internal" href="#mcpq.nbt.Block.withData" title="mcpq.nbt.Block.withData"><code class="xref py py-func docutils literal notranslate"><span class="pre">withData()</span></code></a> and <a class="reference internal" href="#mcpq.nbt.Block.withMergeData" title="mcpq.nbt.Block.withMergeData"><code class="xref py py-func docutils literal notranslate"><span class="pre">withMergeData()</span></code></a> for more examples regarding component data.</p>
@@ -114,10 +121,13 @@ To actually check if the type of the block exists on the server, use the <code c
 <dl class="py property">
 <dt class="sig sig-object py" id="mcpq.nbt.Block.type">
 <em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">type</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><a class="headerlink" href="#mcpq.nbt.Block.type" title="Link to this definition">¶</a></dt>
-<dd><p>Similar to the <a class="reference internal" href="#mcpq.nbt.Block.id" title="mcpq.nbt.Block.id"><code class="xref py py-attr docutils literal notranslate"><span class="pre">id</span></code></a> but excluding the “minecraft” namespace but including non-vanilla namespaces. This is a valid block id as the “minecraft” namespace is assumed by default if no namespace is provided.</p>
+<dd><p>Similar to the <a class="reference internal" href="#mcpq.nbt.Block.id" title="mcpq.nbt.Block.id"><code class="xref py py-attr docutils literal notranslate"><span class="pre">id</span></code></a> but excluding the “minecraft” namespace but including
+non-vanilla namespaces. This is a valid block id as the “minecraft” namespace is assumed by
+default if no namespace is provided.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>the block <a class="reference internal" href="#mcpq.nbt.Block.name" title="mcpq.nbt.Block.name"><code class="xref py py-attr docutils literal notranslate"><span class="pre">name</span></code></a> of <code class="docutils literal notranslate"><span class="pre">namespace:name</span></code> of given vanilla block or the <a class="reference internal" href="#mcpq.nbt.Block.id" title="mcpq.nbt.Block.id"><code class="xref py py-attr docutils literal notranslate"><span class="pre">id</span></code></a> of non-vanilla block</p>
+<dd class="field-odd"><p>the block <a class="reference internal" href="#mcpq.nbt.Block.name" title="mcpq.nbt.Block.name"><code class="xref py py-attr docutils literal notranslate"><span class="pre">name</span></code></a> of <code class="docutils literal notranslate"><span class="pre">namespace:name</span></code> of given vanilla block or the
+<a class="reference internal" href="#mcpq.nbt.Block.id" title="mcpq.nbt.Block.id"><code class="xref py py-attr docutils literal notranslate"><span class="pre">id</span></code></a> of non-vanilla block</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p>str</p>
@@ -131,8 +141,10 @@ To actually check if the type of the block exists on the server, use the <code c
 <dd><p>The name string of <code class="docutils literal notranslate"><span class="pre">namespace:name</span></code> excluding the namespace.</p>
 <div class="admonition caution">
 <p class="admonition-title">Caution</p>
-<p>The returned string might not be a valid block id without its namespace if the namespace is something other than “minecraft”!
-Use <a class="reference internal" href="#mcpq.nbt.Block.type" title="mcpq.nbt.Block.type"><code class="xref py py-attr docutils literal notranslate"><span class="pre">type</span></code></a> instead, which will remove the “minecraft” prefix but not other namespaces.</p>
+<p>The returned string might not be a valid block id without its namespace if the namespace
+is something other than “minecraft”!
+Use <a class="reference internal" href="#mcpq.nbt.Block.type" title="mcpq.nbt.Block.type"><code class="xref py py-attr docutils literal notranslate"><span class="pre">type</span></code></a> instead, which will remove the “minecraft” prefix but not other
+namespaces.</p>
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
@@ -161,11 +173,13 @@ Use <a class="reference internal" href="#mcpq.nbt.Block.type" title="mcpq.nbt.Bl
 <dl class="py property">
 <dt class="sig sig-object py" id="mcpq.nbt.Block.datastr">
 <em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">datastr</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><a class="headerlink" href="#mcpq.nbt.Block.datastr" title="Link to this definition">¶</a></dt>
-<dd><p>The data/components string of given block in form ‘[component1=value1,component2=value2]’.
+<dd><p>The data/components string of given block in form
+‘[component1=value1,component2=value2]’.
 Looks like <code class="docutils literal notranslate"><span class="pre">'[]'</span></code> if this block has no component data.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>the string data/components of <code class="docutils literal notranslate"><span class="pre">namespace:name[component1=value1,...]</span></code> of given block</p>
+<dd class="field-odd"><p>the string data/components of <code class="docutils literal notranslate"><span class="pre">namespace:name[component1=value1,...]</span></code> of given
+block</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p>str</p>
@@ -176,17 +190,20 @@ Looks like <code class="docutils literal notranslate"><span class="pre">'[]'</sp
 <dl class="py property">
 <dt class="sig sig-object py" id="mcpq.nbt.Block.hasData">
 <em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">hasData</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></em><a class="headerlink" href="#mcpq.nbt.Block.hasData" title="Link to this definition">¶</a></dt>
-<dd><p>Check if the string has component data, but does not actually parse the data. For that use <a class="reference internal" href="#mcpq.nbt.Block.getData" title="mcpq.nbt.Block.getData"><code class="xref py py-func docutils literal notranslate"><span class="pre">getData()</span></code></a>.</p>
+<dd><p>Check if the string has component data, but does not actually parse the data. For that
+use <a class="reference internal" href="#mcpq.nbt.Block.getData" title="mcpq.nbt.Block.getData"><code class="xref py py-func docutils literal notranslate"><span class="pre">getData()</span></code></a>.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="mcpq.nbt.Block.asBlockStateForItem">
 <span class="sig-name descname"><span class="pre">asBlockStateForItem</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#mcpq.nbt.Block" title="mcpq.nbt._block.Block"><span class="pre">Block</span></a></span></span><a class="headerlink" href="#mcpq.nbt.Block.asBlockStateForItem" title="Link to this definition">¶</a></dt>
-<dd><p>Return the current Block with its data as a <code class="docutils literal notranslate"><span class="pre">block_state</span></code> component. This can be used to give players placeable blocks as items with certain component data.</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">mcpq</span> <span class="kn">import</span> <span class="n">Minecraft</span>
+<dd><p>Return the current Block with its data as a <code class="docutils literal notranslate"><span class="pre">block_state</span></code> component. This can be used
+to give players placeable blocks as items with certain component data.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">mcpq</span><span class="w"> </span><span class="kn">import</span> <span class="n">Minecraft</span>
 <span class="n">mc</span> <span class="o">=</span> <span class="n">Minecraft</span><span class="p">()</span>
-<span class="n">b</span> <span class="o">=</span> <span class="n">mc</span><span class="o">.</span><span class="n">blocks</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">&quot;_stairs&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">first</span><span class="p">()</span><span class="o">.</span><span class="n">withData</span><span class="p">({</span><span class="s2">&quot;waterlogged&quot;</span><span class="p">:</span> <span class="kc">True</span><span class="p">})</span>
-<span class="n">mc</span><span class="o">.</span><span class="n">getPlayer</span><span class="p">()</span><span class="o">.</span><span class="n">giveItems</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">asBlockStateForItem</span><span class="p">())</span>  <span class="c1"># give player a waterlogged stair to place</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">mc</span><span class="o">.</span><span class="n">blocks</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">"_stairs"</span><span class="p">)</span><span class="o">.</span><span class="n">first</span><span class="p">()</span><span class="o">.</span><span class="n">withData</span><span class="p">({</span><span class="s2">"waterlogged"</span><span class="p">:</span> <span class="kc">True</span><span class="p">})</span>
+<span class="c1"># give player a waterlogged stair to place</span>
+<span class="n">mc</span><span class="o">.</span><span class="n">getPlayer</span><span class="p">()</span><span class="o">.</span><span class="n">giveItems</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">asBlockStateForItem</span><span class="p">())</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -231,14 +248,15 @@ Is equivalent to <code class="docutils literal notranslate"><span class="pre">Co
 <dl class="py method">
 <dt class="sig sig-object py" id="mcpq.nbt.Block.withId">
 <span class="sig-name descname"><span class="pre">withId</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">type_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="#mcpq.nbt.Block" title="mcpq.nbt._block.Block"><span class="pre">Block</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#mcpq.nbt.Block" title="mcpq.nbt._block.Block"><span class="pre">Block</span></a></span></span><a class="headerlink" href="#mcpq.nbt.Block.withId" title="Link to this definition">¶</a></dt>
-<dd><p>Return a new <a class="reference internal" href="#mcpq.nbt.Block" title="mcpq.nbt.Block"><code class="xref py py-class docutils literal notranslate"><span class="pre">Block</span></code></a> with the given <cite>type_id</cite> as its id but with the (copied) <a class="reference internal" href="nbt.html#mcpq.nbt.ComponentData" title="mcpq.nbt.ComponentData"><code class="xref py py-class docutils literal notranslate"><span class="pre">ComponentData</span></code></a> of this block.</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">mcpq</span> <span class="kn">import</span> <span class="n">Block</span>
-<span class="n">b</span> <span class="o">=</span> <span class="n">Block</span><span class="p">(</span><span class="s2">&quot;acacia_stairs[waterlogged=true]&quot;</span><span class="p">)</span>
-<span class="n">sb</span> <span class="o">=</span> <span class="n">Block</span><span class="p">(</span><span class="s2">&quot;oak_sign&quot;</span><span class="p">)</span>
-<span class="n">watersign</span> <span class="o">=</span> <span class="n">b</span><span class="o">.</span><span class="n">withId</span><span class="p">(</span><span class="s2">&quot;oak_sign&quot;</span><span class="p">)</span>
+<dd><p>Return a new <a class="reference internal" href="#mcpq.nbt.Block" title="mcpq.nbt.Block"><code class="xref py py-class docutils literal notranslate"><span class="pre">Block</span></code></a> with the given <cite>type_id</cite> as its id but with the (copied)
+<a class="reference internal" href="nbt.html#mcpq.nbt.ComponentData" title="mcpq.nbt.ComponentData"><code class="xref py py-class docutils literal notranslate"><span class="pre">ComponentData</span></code></a> of this block.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">mcpq</span><span class="w"> </span><span class="kn">import</span> <span class="n">Block</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">Block</span><span class="p">(</span><span class="s2">"acacia_stairs[waterlogged=true]"</span><span class="p">)</span>
+<span class="n">sb</span> <span class="o">=</span> <span class="n">Block</span><span class="p">(</span><span class="s2">"oak_sign"</span><span class="p">)</span>
+<span class="n">watersign</span> <span class="o">=</span> <span class="n">b</span><span class="o">.</span><span class="n">withId</span><span class="p">(</span><span class="s2">"oak_sign"</span><span class="p">)</span>
 <span class="n">watersign</span> <span class="o">=</span> <span class="n">b</span><span class="o">.</span><span class="n">withId</span><span class="p">(</span><span class="n">sb</span><span class="p">)</span>  <span class="c1"># replace the id of b with id of sb</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">watersign</span><span class="p">)</span>  <span class="c1"># in both cases:</span>
-<span class="c1"># &gt;&gt;&gt; &quot;oak_sign[waterlogged=true]&quot;</span>
+<span class="c1"># &gt;&gt;&gt; "oak_sign[waterlogged=true]"</span>
 </pre></div>
 </div>
 <dl class="field-list simple">
@@ -256,25 +274,28 @@ Is equivalent to <code class="docutils literal notranslate"><span class="pre">Co
 
 <dl class="py method">
 <dt class="sig sig-object py" id="mcpq.nbt.Block.withData">
-<span class="sig-name descname"><span class="pre">withData</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">bool</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="nbt.html#mcpq.nbt.ComponentData" title="mcpq.nbt._types.ComponentData"><span class="pre">ComponentData</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="nbt.html#mcpq.nbt.NbtCompound" title="mcpq.nbt._types.NbtCompound"><span class="pre">NbtCompound</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="#mcpq.nbt.Block" title="mcpq.nbt._block.Block"><span class="pre">Block</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#mcpq.nbt.Block" title="mcpq.nbt._block.Block"><span class="pre">Block</span></a></span></span><a class="headerlink" href="#mcpq.nbt.Block.withData" title="Link to this definition">¶</a></dt>
-<dd><p>Return a new <a class="reference internal" href="#mcpq.nbt.Block" title="mcpq.nbt.Block"><code class="xref py py-class docutils literal notranslate"><span class="pre">Block</span></code></a> with the <cite>id</cite> of this block but replace the <a class="reference internal" href="nbt.html#mcpq.nbt.ComponentData" title="mcpq.nbt.ComponentData"><code class="xref py py-class docutils literal notranslate"><span class="pre">ComponentData</span></code></a> of the form <code class="docutils literal notranslate"><span class="pre">[key1=value1,key2=value2]</span></code> on this block with the given data.
-The given data may have the form of a dict, <a class="reference internal" href="nbt.html#mcpq.nbt.ComponentData" title="mcpq.nbt.ComponentData"><code class="xref py py-class docutils literal notranslate"><span class="pre">ComponentData</span></code></a>, <a class="reference internal" href="#mcpq.nbt.Block" title="mcpq.nbt.Block"><code class="xref py py-class docutils literal notranslate"><span class="pre">Block</span></code></a> or string and will be parsed and/or converted as required.
+<span class="sig-name descname"><span class="pre">withData</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="nbt.html#mcpq.nbt.ComponentData" title="mcpq.nbt._types.ComponentData"><span class="pre">ComponentData</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="nbt.html#mcpq.nbt.NbtCompound" title="mcpq.nbt._types.NbtCompound"><span class="pre">NbtCompound</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="#mcpq.nbt.Block" title="mcpq.nbt._block.Block"><span class="pre">Block</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#mcpq.nbt.Block" title="mcpq.nbt._block.Block"><span class="pre">Block</span></a></span></span><a class="headerlink" href="#mcpq.nbt.Block.withData" title="Link to this definition">¶</a></dt>
+<dd><p>Return a new <a class="reference internal" href="#mcpq.nbt.Block" title="mcpq.nbt.Block"><code class="xref py py-class docutils literal notranslate"><span class="pre">Block</span></code></a> with the <cite>id</cite> of this block but replace the
+<a class="reference internal" href="nbt.html#mcpq.nbt.ComponentData" title="mcpq.nbt.ComponentData"><code class="xref py py-class docutils literal notranslate"><span class="pre">ComponentData</span></code></a> of the form <code class="docutils literal notranslate"><span class="pre">[key1=value1,key2=value2]</span></code> on this block with the
+given data.
+The given data may have the form of a dict, <a class="reference internal" href="nbt.html#mcpq.nbt.ComponentData" title="mcpq.nbt.ComponentData"><code class="xref py py-class docutils literal notranslate"><span class="pre">ComponentData</span></code></a>, <a class="reference internal" href="#mcpq.nbt.Block" title="mcpq.nbt.Block"><code class="xref py py-class docutils literal notranslate"><span class="pre">Block</span></code></a> or
+string and will be parsed and/or converted as required.
 If <cite>data</cite> is None the component data is deleted instead.</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">mcpq</span> <span class="kn">import</span> <span class="n">Block</span><span class="p">,</span> <span class="n">NBT</span>
-<span class="n">b</span> <span class="o">=</span> <span class="n">Block</span><span class="p">(</span><span class="s2">&quot;acacia_stairs[facing=east]&quot;</span><span class="p">)</span>
-<span class="n">waterstairs</span> <span class="o">=</span> <span class="n">b</span><span class="o">.</span><span class="n">withData</span><span class="p">({</span><span class="s2">&quot;waterlogged&quot;</span><span class="p">:</span> <span class="kc">True</span><span class="p">})</span>  <span class="c1"># convert to component data</span>
-<span class="n">waterstairs</span> <span class="o">=</span> <span class="n">b</span><span class="o">.</span><span class="n">withData</span><span class="p">(</span><span class="s2">&quot;[waterlogged=true]&quot;</span><span class="p">)</span>  <span class="c1"># parse string and use component data</span>
-<span class="n">wb</span> <span class="o">=</span> <span class="n">Block</span><span class="p">(</span><span class="s2">&quot;other_block[waterlogged=true]&quot;</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">mcpq</span><span class="w"> </span><span class="kn">import</span> <span class="n">Block</span><span class="p">,</span> <span class="n">NBT</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">Block</span><span class="p">(</span><span class="s2">"acacia_stairs[facing=east]"</span><span class="p">)</span>
+<span class="n">waterstairs</span> <span class="o">=</span> <span class="n">b</span><span class="o">.</span><span class="n">withData</span><span class="p">({</span><span class="s2">"waterlogged"</span><span class="p">:</span> <span class="kc">True</span><span class="p">})</span>  <span class="c1"># convert to component data</span>
+<span class="n">waterstairs</span> <span class="o">=</span> <span class="n">b</span><span class="o">.</span><span class="n">withData</span><span class="p">(</span><span class="s2">"[waterlogged=true]"</span><span class="p">)</span>  <span class="c1"># parse string and use component data</span>
+<span class="n">wb</span> <span class="o">=</span> <span class="n">Block</span><span class="p">(</span><span class="s2">"other_block[waterlogged=true]"</span><span class="p">)</span>
 <span class="n">waterstairs</span> <span class="o">=</span> <span class="n">b</span><span class="o">.</span><span class="n">withData</span><span class="p">(</span><span class="n">wb</span><span class="p">)</span>  <span class="c1"># id of b + data of wb</span>
 <span class="n">waterstairs</span> <span class="o">=</span> <span class="n">b</span><span class="o">.</span><span class="n">withData</span><span class="p">(</span><span class="n">wb</span><span class="o">.</span><span class="n">getData</span><span class="p">())</span>  <span class="c1"># use data of wb</span>
-<span class="n">nbt</span> <span class="o">=</span> <span class="n">NBT</span><span class="p">({</span><span class="s2">&quot;waterlogged&quot;</span><span class="p">:</span> <span class="kc">True</span><span class="p">})</span>
+<span class="n">nbt</span> <span class="o">=</span> <span class="n">NBT</span><span class="p">({</span><span class="s2">"waterlogged"</span><span class="p">:</span> <span class="kc">True</span><span class="p">})</span>
 <span class="n">waterstairs</span> <span class="o">=</span> <span class="n">b</span><span class="o">.</span><span class="n">withData</span><span class="p">(</span><span class="n">nbt</span><span class="o">.</span><span class="n">asComponentData</span><span class="p">())</span>  <span class="c1"># convert nbt to component data</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">waterstairs</span><span class="p">)</span>  <span class="c1"># in all 5 cases: (&#39;facing=east&#39; is overwritten)</span>
-<span class="c1"># &gt;&gt;&gt; &quot;acacia_stairs[waterlogged=true]&quot;</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">waterstairs</span><span class="p">)</span>  <span class="c1"># in all 5 cases: ('facing=east' is overwritten)</span>
+<span class="c1"># &gt;&gt;&gt; "acacia_stairs[waterlogged=true]"</span>
 
 <span class="c1"># to delete the component data</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">withData</span><span class="p">())</span>
-<span class="c1"># &gt;&gt;&gt; &quot;acacia_stairs&quot;</span>
+<span class="c1"># &gt;&gt;&gt; "acacia_stairs"</span>
 </pre></div>
 </div>
 <dl class="field-list simple">
@@ -292,20 +313,25 @@ If <cite>data</cite> is None the component data is deleted instead.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="mcpq.nbt.Block.withMergeData">
-<span class="sig-name descname"><span class="pre">withMergeData</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">bool</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="nbt.html#mcpq.nbt.ComponentData" title="mcpq.nbt._types.ComponentData"><span class="pre">ComponentData</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="#mcpq.nbt.Block" title="mcpq.nbt._block.Block"><span class="pre">Block</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#mcpq.nbt.Block" title="mcpq.nbt._block.Block"><span class="pre">Block</span></a></span></span><a class="headerlink" href="#mcpq.nbt.Block.withMergeData" title="Link to this definition">¶</a></dt>
-<dd><p>Return a new <a class="reference internal" href="#mcpq.nbt.Block" title="mcpq.nbt.Block"><code class="xref py py-class docutils literal notranslate"><span class="pre">Block</span></code></a> with the <cite>id</cite> of this block but merge the given <a class="reference internal" href="nbt.html#mcpq.nbt.ComponentData" title="mcpq.nbt.ComponentData"><code class="xref py py-class docutils literal notranslate"><span class="pre">ComponentData</span></code></a> of the form <code class="docutils literal notranslate"><span class="pre">[key1=value1,key2=value2]</span></code> onto the one on this block.
-The given data may have the form of a dict, <a class="reference internal" href="nbt.html#mcpq.nbt.ComponentData" title="mcpq.nbt.ComponentData"><code class="xref py py-class docutils literal notranslate"><span class="pre">ComponentData</span></code></a>, <a class="reference internal" href="#mcpq.nbt.Block" title="mcpq.nbt.Block"><code class="xref py py-class docutils literal notranslate"><span class="pre">Block</span></code></a> or string and will be parsed and/or converted as required.</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">mcpq</span> <span class="kn">import</span> <span class="n">Block</span><span class="p">,</span> <span class="n">NBT</span>
-<span class="n">b</span> <span class="o">=</span> <span class="n">Block</span><span class="p">(</span><span class="s2">&quot;acacia_stairs[facing=east,half=top]&quot;</span><span class="p">)</span>
-<span class="n">newstairs</span> <span class="o">=</span> <span class="n">b</span><span class="o">.</span><span class="n">withMergeData</span><span class="p">({</span><span class="s2">&quot;waterlogged&quot;</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span> <span class="s2">&quot;half&quot;</span><span class="p">:</span> <span class="s2">&quot;bottom&quot;</span><span class="p">})</span>  <span class="c1"># convert to component data</span>
-<span class="n">newstairs</span> <span class="o">=</span> <span class="n">b</span><span class="o">.</span><span class="n">withMergeData</span><span class="p">(</span><span class="s2">&quot;[waterlogged=true,half=bottom]&quot;</span><span class="p">)</span>  <span class="c1"># parse string and use component data</span>
-<span class="n">wb</span> <span class="o">=</span> <span class="n">Block</span><span class="p">(</span><span class="s2">&quot;other_block[waterlogged=true,half=bottom]&quot;</span><span class="p">)</span>
+<span class="sig-name descname"><span class="pre">withMergeData</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="nbt.html#mcpq.nbt.ComponentData" title="mcpq.nbt._types.ComponentData"><span class="pre">ComponentData</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="#mcpq.nbt.Block" title="mcpq.nbt._block.Block"><span class="pre">Block</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#mcpq.nbt.Block" title="mcpq.nbt._block.Block"><span class="pre">Block</span></a></span></span><a class="headerlink" href="#mcpq.nbt.Block.withMergeData" title="Link to this definition">¶</a></dt>
+<dd><p>Return a new <a class="reference internal" href="#mcpq.nbt.Block" title="mcpq.nbt.Block"><code class="xref py py-class docutils literal notranslate"><span class="pre">Block</span></code></a> with the <cite>id</cite> of this block but merge the given
+<a class="reference internal" href="nbt.html#mcpq.nbt.ComponentData" title="mcpq.nbt.ComponentData"><code class="xref py py-class docutils literal notranslate"><span class="pre">ComponentData</span></code></a> of the form <code class="docutils literal notranslate"><span class="pre">[key1=value1,key2=value2]</span></code> onto the one on this
+block.
+The given data may have the form of a dict, <a class="reference internal" href="nbt.html#mcpq.nbt.ComponentData" title="mcpq.nbt.ComponentData"><code class="xref py py-class docutils literal notranslate"><span class="pre">ComponentData</span></code></a>, <a class="reference internal" href="#mcpq.nbt.Block" title="mcpq.nbt.Block"><code class="xref py py-class docutils literal notranslate"><span class="pre">Block</span></code></a> or
+string and will be parsed and/or converted as required.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">mcpq</span><span class="w"> </span><span class="kn">import</span> <span class="n">Block</span><span class="p">,</span> <span class="n">NBT</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">Block</span><span class="p">(</span><span class="s2">"acacia_stairs[facing=east,half=top]"</span><span class="p">)</span>
+<span class="c1"># convert to component data</span>
+<span class="n">newstairs</span> <span class="o">=</span> <span class="n">b</span><span class="o">.</span><span class="n">withMergeData</span><span class="p">({</span><span class="s2">"waterlogged"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span> <span class="s2">"half"</span><span class="p">:</span> <span class="s2">"bottom"</span><span class="p">})</span>
+<span class="c1"># parse string and use component data</span>
+<span class="n">newstairs</span> <span class="o">=</span> <span class="n">b</span><span class="o">.</span><span class="n">withMergeData</span><span class="p">(</span><span class="s2">"[waterlogged=true,half=bottom]"</span><span class="p">)</span>
+<span class="n">wb</span> <span class="o">=</span> <span class="n">Block</span><span class="p">(</span><span class="s2">"other_block[waterlogged=true,half=bottom]"</span><span class="p">)</span>
 <span class="n">newstairs</span> <span class="o">=</span> <span class="n">b</span><span class="o">.</span><span class="n">withMergeData</span><span class="p">(</span><span class="n">wb</span><span class="p">)</span>  <span class="c1"># id of b + merge data of wb</span>
 <span class="n">newstairs</span> <span class="o">=</span> <span class="n">b</span><span class="o">.</span><span class="n">withMergeData</span><span class="p">(</span><span class="n">wb</span><span class="o">.</span><span class="n">getData</span><span class="p">())</span>  <span class="c1"># merge data of wb</span>
-<span class="n">nbt</span> <span class="o">=</span> <span class="n">NBT</span><span class="p">({</span><span class="s2">&quot;waterlogged&quot;</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span> <span class="s2">&quot;half&quot;</span><span class="p">:</span> <span class="s2">&quot;bottom&quot;</span><span class="p">})</span>
+<span class="n">nbt</span> <span class="o">=</span> <span class="n">NBT</span><span class="p">({</span><span class="s2">"waterlogged"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span> <span class="s2">"half"</span><span class="p">:</span> <span class="s2">"bottom"</span><span class="p">})</span>
 <span class="n">newstairs</span> <span class="o">=</span> <span class="n">b</span><span class="o">.</span><span class="n">withMergeData</span><span class="p">(</span><span class="n">nbt</span><span class="o">.</span><span class="n">asComponentData</span><span class="p">())</span>  <span class="c1"># convert nbt to component data</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">newstairs</span><span class="p">)</span>  <span class="c1"># in all 5 cases:</span>
-<span class="c1"># &gt;&gt;&gt; &#39;acacia_stairs[facing=&quot;east&quot;,half=&quot;bottom&quot;,waterlogged=true]&#39;</span>
+<span class="c1"># &gt;&gt;&gt; 'acacia_stairs[facing="east",half="bottom",waterlogged=true]'</span>
 </pre></div>
 </div>
 <dl class="field-list simple">
@@ -313,7 +339,8 @@ The given data may have the form of a dict, <a class="reference internal" href="
 <dd class="field-odd"><p><strong>data</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>bool</em><em>  |  </em><em>int</em><em>  |  </em><em>str</em><em>] </em><em>| </em><em>str</em><em> | </em><a class="reference internal" href="nbt.html#mcpq.nbt.ComponentData" title="mcpq.nbt.ComponentData"><em>ComponentData</em></a><em> | </em><a class="reference internal" href="#mcpq.nbt.Block" title="mcpq.nbt.Block"><em>Block</em></a>) – component data that should be merged onto this block’s</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>a new block with this block’s id and data with the new component data merged on top of it</p>
+<dd class="field-even"><p>a new block with this block’s id and data with the new component data merged on
+top of it</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="#mcpq.nbt.Block" title="mcpq.nbt.Block">Block</a></p>
@@ -399,7 +426,7 @@ The given data may have the form of a dict, <a class="reference internal" href="
           
     <div class="footer" role="contentinfo">
     &#169; Copyright 2024, Felix Wallner.
-      Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 8.0.2.
+      Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 8.1.3.
     </div>
         </div>
         <div class="clearer"></div>

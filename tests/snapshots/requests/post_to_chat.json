@@ -1,0 +1,28 @@
+{
+ "requests": [
+  [
+   "postToChat",
+   {
+    "message": "Hello-1-Vec3(x=1, y=2, z=3)"
+   }
+  ],
+  [
+   "getPlayers",
+   {
+    "names": [
+     "Steve"
+    ]
+   }
+  ],
+  [
+   "postToChat",
+   {
+    "message": "only you",
+    "player": {
+     "name": "Steve"
+    }
+   }
+  ]
+ ],
+ "result": null
+}

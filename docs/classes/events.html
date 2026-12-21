@@ -5,11 +5,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Events &#8212; MCPQ 2.0.2 documentation</title>
-    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=a746c00c" />
-    <link rel="stylesheet" type="text/css" href="../_static/agogo.css?v=8513425a" />
-    <script src="../_static/documentation_options.js?v=c2377ec0"></script>
-    <script src="../_static/doctools.js?v=9a2dae69"></script>
+    <title>Events &#8212; MCPQ 2.0.3 documentation</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/agogo.css?v=08520df9" />
+    <script src="../_static/documentation_options.js?v=664ffad9"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
@@ -19,7 +19,7 @@
     <div class="header-wrapper" role="banner">
       <div class="header">
         <div class="headertitle"><a
-          href="../index.html">MCPQ 2.0.2 documentation</a></div>
+          href="../index.html">MCPQ 2.0.3 documentation</a></div>
         <div class="rel" role="navigation" aria-label="Related">
           <a href="world.html" title="&lt;no title&gt;"
              accesskey="P">previous</a> |
@@ -51,48 +51,60 @@
 <li><p><a class="reference internal" href="#mcpq.events.PlayerLeaveEvent" title="mcpq.events.PlayerLeaveEvent"><code class="xref py py-class docutils literal notranslate"><span class="pre">PlayerLeaveEvent</span></code></a> triggers whenever a player disconnects from the server.</p></li>
 <li><p><a class="reference internal" href="#mcpq.events.PlayerDeathEvent" title="mcpq.events.PlayerDeathEvent"><code class="xref py py-class docutils literal notranslate"><span class="pre">PlayerDeathEvent</span></code></a> triggers whenever a player dies.</p></li>
 <li><p><a class="reference internal" href="#mcpq.events.ChatEvent" title="mcpq.events.ChatEvent"><code class="xref py py-class docutils literal notranslate"><span class="pre">ChatEvent</span></code></a> triggers whenever someone writes in the chat.
-This does <em>not</em> trigger for <code class="docutils literal notranslate"><span class="pre">/</span></code>-commands, <code class="xref py py-func docutils literal notranslate"><span class="pre">postToChat()</span></code>, direct console messages or other server logs.</p></li>
-<li><p><a class="reference internal" href="#mcpq.events.BlockHitEvent" title="mcpq.events.BlockHitEvent"><code class="xref py py-class docutils literal notranslate"><span class="pre">BlockHitEvent</span></code></a> triggers whenever a player clicks on a block with either the left or right mouse button.
-It does <em>not</em> matter whether the click had any in game effect as long as the block was reachable for the player.</p></li>
+This does <em>not</em> trigger for <code class="docutils literal notranslate"><span class="pre">/</span></code>-commands, <code class="xref py py-func docutils literal notranslate"><span class="pre">postToChat()</span></code>, direct console messages or
+other server logs.</p></li>
+<li><p><a class="reference internal" href="#mcpq.events.BlockHitEvent" title="mcpq.events.BlockHitEvent"><code class="xref py py-class docutils literal notranslate"><span class="pre">BlockHitEvent</span></code></a> triggers whenever a player clicks on a block with either the left or
+right mouse button.
+It does <em>not</em> matter whether the click had any in game effect as long as the block was
+reachable for the player.</p></li>
 <li><p><a class="reference internal" href="#mcpq.events.ProjectileHitEvent" title="mcpq.events.ProjectileHitEvent"><code class="xref py py-class docutils literal notranslate"><span class="pre">ProjectileHitEvent</span></code></a> triggers whenever a player hits <em>anything</em> with a projectile.
-This does <em>not</em> trigger for projectiles that were not fired by the player, such as by dispensers or skeletons.</p></li>
+This does <em>not</em> trigger for projectiles that were not fired by the player, such as by
+dispensers or skeletons.</p></li>
 </ul>
 <p>There are two mutually exclusive ways how to receive events:</p>
 <ul>
 <li><p><strong>Polling:</strong></p>
-<p>The <code class="xref py py-func docutils literal notranslate"><span class="pre">poll()</span></code> function on the corresponding <a class="reference internal" href="#mcpq.events.SingleEventHandler" title="mcpq.events.SingleEventHandler"><code class="xref py py-class docutils literal notranslate"><span class="pre">SingleEventHandler</span></code></a> can be called to receive the events
+<p>The <code class="xref py py-func docutils literal notranslate"><span class="pre">poll()</span></code> function on the corresponding <a class="reference internal" href="#mcpq.events.SingleEventHandler" title="mcpq.events.SingleEventHandler"><code class="xref py py-class docutils literal notranslate"><span class="pre">SingleEventHandler</span></code></a> can be called to
+receive the events
 of that type since the last call to that <code class="xref py py-func docutils literal notranslate"><span class="pre">poll()</span></code> or <code class="xref py py-func docutils literal notranslate"><span class="pre">get()</span></code> function.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">event</span> <span class="ow">in</span> <span class="n">mc</span><span class="o">.</span><span class="n">events</span><span class="o">.</span><span class="n">projectile_hit</span><span class="o">.</span><span class="n">poll</span><span class="p">():</span>
-    <span class="n">mc</span><span class="o">.</span><span class="n">postToChat</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Player </span><span class="si">{</span><span class="n">event</span><span class="o">.</span><span class="n">player</span><span class="si">}</span><span class="s2"> hit </span><span class="si">{</span><span class="n">event</span><span class="o">.</span><span class="n">target</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">mc</span><span class="o">.</span><span class="n">postToChat</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Player </span><span class="si">{</span><span class="n">event</span><span class="o">.</span><span class="n">player</span><span class="si">}</span><span class="s2"> hit </span><span class="si">{</span><span class="n">event</span><span class="o">.</span><span class="n">target</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>Alternatively, the <code class="xref py py-func docutils literal notranslate"><span class="pre">get()</span></code> or <code class="xref py py-func docutils literal notranslate"><span class="pre">get_nowait()</span></code> functions on the corresponding <a class="reference internal" href="#mcpq.events.SingleEventHandler" title="mcpq.events.SingleEventHandler"><code class="xref py py-class docutils literal notranslate"><span class="pre">SingleEventHandler</span></code></a>
+<p>Alternatively, the <code class="xref py py-func docutils literal notranslate"><span class="pre">get()</span></code> or <code class="xref py py-func docutils literal notranslate"><span class="pre">get_nowait()</span></code> functions on the corresponding
+<a class="reference internal" href="#mcpq.events.SingleEventHandler" title="mcpq.events.SingleEventHandler"><code class="xref py py-class docutils literal notranslate"><span class="pre">SingleEventHandler</span></code></a>
 can be called to get (and potentially wait) for the next event of that type.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">event</span> <span class="o">=</span> <span class="n">mc</span><span class="o">.</span><span class="n">events</span><span class="o">.</span><span class="n">projectile_hit</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mi">5</span><span class="p">):</span>
 <span class="k">if</span> <span class="n">event</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-    <span class="n">mc</span><span class="o">.</span><span class="n">postToChat</span><span class="p">(</span><span class="s2">&quot;Did NOT get an event within 5 seconds&quot;</span><span class="p">)</span>
+    <span class="n">mc</span><span class="o">.</span><span class="n">postToChat</span><span class="p">(</span><span class="s2">"Did NOT get an event within 5 seconds"</span><span class="p">)</span>
 <span class="k">else</span><span class="p">:</span>
-    <span class="n">mc</span><span class="o">.</span><span class="n">postToChat</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Got event </span><span class="si">{</span><span class="n">event</span><span class="si">}</span><span class="s2"> within 5 seconds&quot;</span><span class="p">)</span>
+    <span class="n">mc</span><span class="o">.</span><span class="n">postToChat</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Got event </span><span class="si">{</span><span class="n">event</span><span class="si">}</span><span class="s2"> within 5 seconds"</span><span class="p">)</span>
 </pre></div>
 </div>
 </li>
 <li><p><strong>Register Callback:</strong></p>
-<p>The <code class="xref py py-func docutils literal notranslate"><span class="pre">register()</span></code> function on the corresponding <a class="reference internal" href="#mcpq.events.SingleEventHandler" title="mcpq.events.SingleEventHandler"><code class="xref py py-class docutils literal notranslate"><span class="pre">SingleEventHandler</span></code></a> can register another function as a callback.
-That function is then called for each event as it arrives with the event as the argument to the callback function.
-Multiple functions can be registered for the same event, in which case the functions are called in order they were registered in.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span> <span class="nf">myfunc</span><span class="p">(</span><span class="n">event</span><span class="p">):</span>
-    <span class="n">mc</span><span class="o">.</span><span class="n">postToChat</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Player </span><span class="si">{</span><span class="n">event</span><span class="o">.</span><span class="n">player</span><span class="si">}</span><span class="s2"> hit </span><span class="si">{</span><span class="n">event</span><span class="o">.</span><span class="n">target</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<p>The <code class="xref py py-func docutils literal notranslate"><span class="pre">register()</span></code> function on the corresponding <a class="reference internal" href="#mcpq.events.SingleEventHandler" title="mcpq.events.SingleEventHandler"><code class="xref py py-class docutils literal notranslate"><span class="pre">SingleEventHandler</span></code></a> can register
+another function as a callback.
+That function is then called for each event as it arrives with the event as the argument to
+the callback function.
+Multiple functions can be registered for the same event, in which case the functions are
+called in order they were registered in.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">myfunc</span><span class="p">(</span><span class="n">event</span><span class="p">):</span>
+    <span class="n">mc</span><span class="o">.</span><span class="n">postToChat</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Player </span><span class="si">{</span><span class="n">event</span><span class="o">.</span><span class="n">player</span><span class="si">}</span><span class="s2"> hit </span><span class="si">{</span><span class="n">event</span><span class="o">.</span><span class="n">target</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="n">mc</span><span class="o">.</span><span class="n">events</span><span class="o">.</span><span class="n">projectile_hit</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">myfunc</span><span class="p">)</span>
 </pre></div>
 </div>
 </li>
 </ul>
-<p>These methods of receiving events are mutually exclusive <em>for the same event type</em> because registering a function will also consume the events.
-Calling the poll function for an event type where a function is registered as callback will raise a RuntimeException.</p>
+<p>These methods of receiving events are mutually exclusive <em>for the same event type</em> because
+registering a function will also consume the events.
+Calling the poll function for an event type where a function is registered as callback will
+raise a RuntimeException.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>In both cases, events will only be captured <em>after the first call</em> to either <code class="xref py py-func docutils literal notranslate"><span class="pre">poll()</span></code>, <code class="xref py py-func docutils literal notranslate"><span class="pre">get()</span></code>, <code class="xref py py-func docutils literal notranslate"><span class="pre">get_nowait()</span></code> or <code class="xref py py-func docutils literal notranslate"><span class="pre">register()</span></code>
+<p>In both cases, events will only be captured <em>after the first call</em> to either <code class="xref py py-func docutils literal notranslate"><span class="pre">poll()</span></code>,
+<code class="xref py py-func docutils literal notranslate"><span class="pre">get()</span></code>, <code class="xref py py-func docutils literal notranslate"><span class="pre">get_nowait()</span></code> or <code class="xref py py-func docutils literal notranslate"><span class="pre">register()</span></code>
 and indefinitely afterwards until <code class="xref py py-func docutils literal notranslate"><span class="pre">stop()</span></code> is called.</p>
 </div>
 <dl class="py property">
@@ -134,8 +146,10 @@ and indefinitely afterwards until <code class="xref py py-func docutils literal 
 <dl class="py method">
 <dt class="sig sig-object py" id="mcpq.events.EventHandler.stopEventPollingAndClearCallbacks">
 <span class="sig-name descname"><span class="pre">stopEventPollingAndClearCallbacks</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mcpq.events.EventHandler.stopEventPollingAndClearCallbacks" title="Link to this definition">¶</a></dt>
-<dd><p>Stops all active event capturing and clears event backlogs and registered callback functions.
-Calling a polling function or registering a callback afterwards, will start capturing events anew.</p>
+<dd><p>Stops all active event capturing and clears event backlogs and registered callback
+functions.
+Calling a polling function or registering a callback afterwards, will start capturing
+events anew.</p>
 </dd></dl>
 
 </dd></dl>
@@ -144,11 +158,13 @@ Calling a polling function or registering a callback afterwards, will start capt
 <dl class="py class">
 <dt class="sig sig-object py" id="mcpq.events.SingleEventHandler">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">SingleEventHandler</span></span><a class="headerlink" href="#mcpq.events.SingleEventHandler" title="Link to this definition">¶</a></dt>
-<dd><p>The specific event handler responsible for receiving a certain type of event in different ways.</p>
+<dd><p>The specific event handler responsible for receiving a certain type of event in different
+ways.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="mcpq.events.SingleEventHandler.get">
 <span class="sig-name descname"><span class="pre">get</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">EventType</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="headerlink" href="#mcpq.events.SingleEventHandler.get" title="Link to this definition">¶</a></dt>
-<dd><p>Get and potentially wait for at most <cite>timeout</cite> seconds for the next event that was not yet received
+<dd><p>Get and potentially wait for at most <cite>timeout</cite> seconds for the next event that was not
+yet received
 with either <a class="reference internal" href="#mcpq.events.SingleEventHandler.poll" title="mcpq.events.SingleEventHandler.poll"><code class="xref py py-func docutils literal notranslate"><span class="pre">poll()</span></code></a> or <a class="reference internal" href="#mcpq.events.SingleEventHandler.get" title="mcpq.events.SingleEventHandler.get"><code class="xref py py-func docutils literal notranslate"><span class="pre">get()</span></code></a>.
 If <cite>timeout</cite> is None, wait potentially indefinitely for the next event
 or until <a class="reference internal" href="#mcpq.events.SingleEventHandler.stop" title="mcpq.events.SingleEventHandler.stop"><code class="xref py py-func docutils literal notranslate"><span class="pre">stop()</span></code></a> is called or the connection closes.</p>
@@ -156,17 +172,20 @@ or until <a class="reference internal" href="#mcpq.events.SingleEventHandler.sto
 <p class="admonition-title">Note</p>
 <p>This function checks periodically (every few seconds) if <a class="reference internal" href="#mcpq.events.SingleEventHandler.stop" title="mcpq.events.SingleEventHandler.stop"><code class="xref py py-func docutils literal notranslate"><span class="pre">stop()</span></code></a> was called and
 whether the connection was closed while waiting.
-If either of these checks is true, then eventually this function will stop waiting and return None.</p>
+If either of these checks is true, then eventually this function will stop waiting and
+return None.</p>
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>timeout</strong> (<em>int</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – time in seconds to wait for at most for next event, if None may wait indefinitely, defaults to None</p>
+<dd class="field-odd"><p><strong>timeout</strong> (<em>int</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – time in seconds to wait for at most for next event, if None may wait
+indefinitely, defaults to None</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><strong>RuntimeError</strong> – if called while a callback is registered</p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>the next event of that type since last poll, or None if not received within <cite>timeout</cite> seconds</p>
+<dd class="field-odd"><p>the next event of that type since last poll, or None if not received within
+<cite>timeout</cite> seconds</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p>EventType | None</p>
@@ -184,7 +203,8 @@ This function does not block and returns immediately.</p>
 <dd class="field-odd"><p><strong>RuntimeError</strong> – if called while a callback is registered</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>the next event of that type if one has already been received since last poll, else None</p>
+<dd class="field-even"><p>the next event of that type if one has already been received since last poll, else
+None</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>EventType | None</p>
@@ -244,7 +264,8 @@ so make your callback functions non-blocking and fast if possible.</p>
 <dt class="sig sig-object py" id="mcpq.events.SingleEventHandler.stop">
 <span class="sig-name descname"><span class="pre">stop</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mcpq.events.SingleEventHandler.stop" title="Link to this definition">¶</a></dt>
 <dd><p>Stop the receiving of this event type and clear all events and callbacks.
-Calling either <a class="reference internal" href="#mcpq.events.SingleEventHandler.poll" title="mcpq.events.SingleEventHandler.poll"><code class="xref py py-func docutils literal notranslate"><span class="pre">poll()</span></code></a>, <a class="reference internal" href="#mcpq.events.SingleEventHandler.get" title="mcpq.events.SingleEventHandler.get"><code class="xref py py-func docutils literal notranslate"><span class="pre">get()</span></code></a> or <a class="reference internal" href="#mcpq.events.SingleEventHandler.register" title="mcpq.events.SingleEventHandler.register"><code class="xref py py-func docutils literal notranslate"><span class="pre">register()</span></code></a> afterwards will start receiving events again.</p>
+Calling either <a class="reference internal" href="#mcpq.events.SingleEventHandler.poll" title="mcpq.events.SingleEventHandler.poll"><code class="xref py py-func docutils literal notranslate"><span class="pre">poll()</span></code></a>, <a class="reference internal" href="#mcpq.events.SingleEventHandler.get" title="mcpq.events.SingleEventHandler.get"><code class="xref py py-func docutils literal notranslate"><span class="pre">get()</span></code></a> or <a class="reference internal" href="#mcpq.events.SingleEventHandler.register" title="mcpq.events.SingleEventHandler.register"><code class="xref py py-func docutils literal notranslate"><span class="pre">register()</span></code></a> afterwards will start
+receiving events again.</p>
 </dd></dl>
 
 </dd></dl>
@@ -366,7 +387,8 @@ Calling either <a class="reference internal" href="#mcpq.events.SingleEventHandl
 <dl class="py property">
 <dt class="sig sig-object py" id="mcpq.events.BlockHitEvent.pos_front">
 <em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">pos_front</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="vec3.html#mcpq.Vec3" title="mcpq.vec3.Vec3"><span class="pre">Vec3</span></a></em><a class="headerlink" href="#mcpq.events.BlockHitEvent.pos_front" title="Link to this definition">¶</a></dt>
-<dd><p>The <code class="xref py py-class docutils literal notranslate"><span class="pre">Vec3</span></code> position <em>in front</em> of the hit block on the side the block was hit from.</p>
+<dd><p>The <code class="xref py py-class docutils literal notranslate"><span class="pre">Vec3</span></code> position <em>in front</em> of the hit block on the side the block was hit
+from.</p>
 </dd></dl>
 
 <dl class="py attribute">
@@ -389,7 +411,8 @@ Calling either <a class="reference internal" href="#mcpq.events.SingleEventHandl
 <dl class="py attribute">
 <dt class="sig sig-object py" id="mcpq.events.ProjectileHitEvent.target">
 <span class="sig-name descname"><span class="pre">target</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="player.html#mcpq.player.Player" title="mcpq.player.Player"><span class="pre">Player</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="entity.html#mcpq.entity.Entity" title="mcpq.entity.Entity"><span class="pre">Entity</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="block.html#mcpq.nbt.Block" title="mcpq.nbt._block.Block"><span class="pre">Block</span></a></em><a class="headerlink" href="#mcpq.events.ProjectileHitEvent.target" title="Link to this definition">¶</a></dt>
-<dd><p>The target hit, use <a class="reference internal" href="#mcpq.events.ProjectileHitEvent.target_block" title="mcpq.events.ProjectileHitEvent.target_block"><code class="xref py py-attr docutils literal notranslate"><span class="pre">target_block</span></code></a>, <a class="reference internal" href="#mcpq.events.ProjectileHitEvent.target_entity" title="mcpq.events.ProjectileHitEvent.target_entity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">target_entity</span></code></a> and <a class="reference internal" href="#mcpq.events.ProjectileHitEvent.target_player" title="mcpq.events.ProjectileHitEvent.target_player"><code class="xref py py-attr docutils literal notranslate"><span class="pre">target_player</span></code></a> for details what was hit</p>
+<dd><p>The target hit, use <a class="reference internal" href="#mcpq.events.ProjectileHitEvent.target_block" title="mcpq.events.ProjectileHitEvent.target_block"><code class="xref py py-attr docutils literal notranslate"><span class="pre">target_block</span></code></a>, <a class="reference internal" href="#mcpq.events.ProjectileHitEvent.target_entity" title="mcpq.events.ProjectileHitEvent.target_entity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">target_entity</span></code></a> and <a class="reference internal" href="#mcpq.events.ProjectileHitEvent.target_player" title="mcpq.events.ProjectileHitEvent.target_player"><code class="xref py py-attr docutils literal notranslate"><span class="pre">target_player</span></code></a>
+for details what was hit</p>
 </dd></dl>
 
 <dl class="py attribute">
@@ -401,7 +424,8 @@ Calling either <a class="reference internal" href="#mcpq.events.SingleEventHandl
 <dl class="py attribute">
 <dt class="sig sig-object py" id="mcpq.events.ProjectileHitEvent.pos">
 <span class="sig-name descname"><span class="pre">pos</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="vec3.html#mcpq.Vec3" title="mcpq.vec3.Vec3"><span class="pre">Vec3</span></a></em><a class="headerlink" href="#mcpq.events.ProjectileHitEvent.pos" title="Link to this definition">¶</a></dt>
-<dd><p>The <code class="xref py py-class docutils literal notranslate"><span class="pre">Vec3</span></code> position where the projectile hit something. In case a block was hit, this is the block position that was hit</p>
+<dd><p>The <code class="xref py py-class docutils literal notranslate"><span class="pre">Vec3</span></code> position where the projectile hit something. In case a block was hit, this
+is the block position that was hit</p>
 </dd></dl>
 
 <dl class="py attribute">
@@ -431,7 +455,8 @@ Calling either <a class="reference internal" href="#mcpq.events.SingleEventHandl
 <dl class="py property">
 <dt class="sig sig-object py" id="mcpq.events.ProjectileHitEvent.pos_front">
 <em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">pos_front</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="vec3.html#mcpq.Vec3" title="mcpq.vec3.Vec3"><span class="pre">Vec3</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#mcpq.events.ProjectileHitEvent.pos_front" title="Link to this definition">¶</a></dt>
-<dd><p>The <code class="xref py py-class docutils literal notranslate"><span class="pre">Vec3</span></code> position <em>in front</em> of the hit block on the side the block was hit from, or None if no block was hit.</p>
+<dd><p>The <code class="xref py py-class docutils literal notranslate"><span class="pre">Vec3</span></code> position <em>in front</em> of the hit block on the side the block was hit
+from, or None if no block was hit.</p>
 </dd></dl>
 
 <dl class="py attribute">
@@ -515,7 +540,7 @@ Calling either <a class="reference internal" href="#mcpq.events.SingleEventHandl
           
     <div class="footer" role="contentinfo">
     &#169; Copyright 2024, Felix Wallner.
-      Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 8.0.2.
+      Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 8.1.3.
     </div>
         </div>
         <div class="clearer"></div>

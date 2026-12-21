@@ -1,13 +1,14 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Callable, Iterator
 from numbers import Number
-from typing import Any, Callable, Iterator, Union, final, overload
+from typing import Any, Union, final, overload
 
 from ._types import CARDINAL, DIRECTION
 from ._util import deprecated
 
-_NumType = Union[int, float]
+_NumType = float  # int is accepted wherever float is expected
 _NumVec = Union["Vec3", _NumType]
 
 __all__ = ["Vec3"]
@@ -15,8 +16,12 @@ __all__ = ["Vec3"]
 
 @final
 class Vec3:
-    """:class:`Vec3` is an immutable 3-dimensional vector for representing ``x``, ``y`` and ``z`` coordinates.
-    As instances of this class are immutable, calculations yield new instances of :class:`Vec3` instead of changing the x, y and z values directly.
+    """:class:`Vec3` is an immutable 3-dimensional vector for representing ``x``, ``y`` and ``z``
+    coordinates.
+    The coordinates can be whole numbers (``int``, e.g. block positions) or decimal numbers
+    (``float``, e.g. exact positions of entities).
+    As instances of this class are immutable, calculations yield new instances of :class:`Vec3`
+    instead of changing the x, y and z values directly.
 
     .. code::
 
@@ -86,7 +91,8 @@ class Vec3:
     @classmethod
     def from_yaw_pitch(cls, yaw: _NumType = 0, pitch: _NumType = 0) -> Vec3:
         """Build direction unit-vector from yaw and pitch values.
-        This translate the in-Minecraft yaw and pitch values of entities or players (in which direction they are looking) into directional unit-vectors.
+        This translate the in-Minecraft yaw and pitch values of entities or players (in which
+        direction they are looking) into directional unit-vectors.
 
         - yaw: -180..179.99 (-180/180 north, -90 east, 0 south, 90 west)
 
@@ -98,7 +104,8 @@ class Vec3:
 
     def yaw_pitch(self) -> tuple[float, float]:
         """The yaw and pitch values from `self` as directional vector.
-        This translates directional unit-vectors into in-Minecraft yaw and pitch values used by entities or players (in which direction they are looking).
+        This translates directional unit-vectors into in-Minecraft yaw and pitch values used by
+        entities or players (in which direction they are looking).
 
         - yaw: -180..179.99 (-180 north, -90 east, 0 south, 90 west)
 
@@ -130,7 +137,10 @@ class Vec3:
         return NotImplemented
 
     def __rsub__(self, v: _NumVec) -> Vec3:
-        return self - v
+        "Subtract x, y and z from scalar"
+        if isinstance(v, Number):
+            return Vec3(v - self._x, v - self._y, v - self._z)
+        return NotImplemented
 
     def __xor__(self, v: Vec3) -> float:
         if isinstance(v, Vec3):
@@ -143,7 +153,8 @@ class Vec3:
         return NotImplemented
 
     def __mul__(self, v: _NumVec) -> Vec3:
-        "Scalar multiplication if v is a number or equivalent to :func:`multiply_elementwise` otherwise"
+        """Scalar multiplication if v is a number or equivalent to :func:`multiply_elementwise`
+        otherwise"""
         if isinstance(v, Number):
             return Vec3(self._x * v, self._y * v, self._z * v)
         if isinstance(v, Vec3):
@@ -257,11 +268,13 @@ class Vec3:
         return Vec3(func(self._x), func(self._y), func(self._z))
 
     def map_pairwise(self, func: Callable[[_NumType, _NumType], _NumType], v: Vec3) -> Vec3:
-        "A vector with `func` applied to each `x`, `y` and `z` of *both* `self` and `v` as arguments"
+        """A vector with `func` applied to each `x`, `y` and `z` of *both* `self` and `v` as
+        arguments"""
         return Vec3(func(self._x, v._x), func(self._y, v._y), func(self._z, v._z))
 
     def map_nwise(self, func: Callable[..., _NumType], *vectors: Vec3) -> Vec3:
-        """A vector with `func` applied to each `x`, `y` and `z` of `self` and *all* other `vectors` as arguments"""
+        """A vector with `func` applied to each `x`, `y` and `z` of `self` and *all* other
+        `vectors` as arguments"""
         xs = (self._x, *(v._x for v in vectors))
         ys = (self._y, *(v._y for v in vectors))
         zs = (self._z, *(v._z for v in vectors))
@@ -374,7 +387,8 @@ class Vec3:
         return self.withY(0).direction_label()  # type: ignore
 
     def clamp(self, min_v: Vec3, max_v: Vec3) -> Vec3:
-        "The vector `self` with clamped `x`, `y` and `z` between the corresponding components of `min_val` and `max_val`"
+        """The vector `self` with clamped `x`, `y` and `z` between the corresponding components of
+        `min_val` and `max_val`"""
         return Vec3(
             max(min_v._x, min(self._x, max_v._x)),
             max(min_v._y, min(self._y, max_v._y)),
@@ -382,7 +396,8 @@ class Vec3:
         )
 
     def in_box(self, corner1: Vec3, corner2: Vec3) -> bool:
-        "Whether `self` is enclosed in the bounding box/cube spanned between `corner1` and `corner2`, both corners *inclusive*"
+        """Whether `self` is enclosed in the bounding box/cube spanned between `corner1` and
+        `corner2`, both corners *inclusive*"""
         minc, maxc = (
             corner1.map_pairwise(min, corner2),
             corner1.map_pairwise(max, corner2),
@@ -418,20 +433,16 @@ class Vec3:
         return Vec3(self._x, self._y, self._z - n)
 
     @overload
-    def add(self) -> Vec3:
-        ...
+    def add(self) -> Vec3: ...
 
     @overload
-    def add(self, scalar: _NumType) -> Vec3:
-        ...
+    def add(self, scalar: _NumType) -> Vec3: ...
 
     @overload
-    def add(self, vector: Vec3) -> Vec3:
-        ...
+    def add(self, vector: Vec3) -> Vec3: ...
 
     @overload
-    def add(self, x: _NumType, y: _NumType, z: _NumType) -> Vec3:
-        ...
+    def add(self, x: _NumType, y: _NumType, z: _NumType) -> Vec3: ...
 
     @overload
     def add(
@@ -440,8 +451,7 @@ class Vec3:
         x: _NumType | None = None,
         y: _NumType | None = None,
         z: _NumType | None = None,
-    ) -> Vec3:
-        ...
+    ) -> Vec3: ...
 
     def add(self, *args: _NumVec, **kwargs: _NumType) -> Vec3:
         """

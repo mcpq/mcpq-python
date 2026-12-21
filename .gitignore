@@ -131,3 +131,9 @@ dmypy.json
 
 # Cython debug symbols
 cython_debug/
+
+# local benchmark results (machine-specific)
+.benchmarks/
+
+# Python interpreters installed by uv for nox sessions (UV_PYTHON_INSTALL_DIR)
+.uv-python/

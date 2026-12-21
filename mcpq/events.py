@@ -1,12 +1,14 @@
 from __future__ import annotations
 
+import sys
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from functools import partial
 from itertools import repeat
 from queue import Empty, Full, Queue
-from threading import Thread
-from typing import Callable, Generic, TypeVar
+from threading import Thread, current_thread
+from typing import Generic, TypeVar
 
 import grpc
 
@@ -33,13 +35,16 @@ __all__ = [
 
 POLL_DEFAULT: int | None = 10  # default maximum event chunk size to return from polling functions
 
-MAX_QUEUE_SIZE: int = 100  # maximum number of backlogged events per event type (must be set before initializing EventHandler)
+# maximum number of backlogged events per event type (must be set before initializing EventHandler)
+MAX_QUEUE_SIZE: int = 100
 
 WARN_DROPPED_INTERVAL: int = (
     30  # the interval in seconds after which a warning should be printed on dropped events
 )
 
-TIMEOUT_CHECK_INTERVAL: int = 3  # the interval in which :func:`get` should check the connection to the server to potentially wake up
+# the interval in which :func:`get` should check the connection to the server to potentially
+# wake up
+TIMEOUT_CHECK_INTERVAL: int = 3
 
 EventType = TypeVar("EventType")
 
@@ -117,7 +122,8 @@ class BlockHitEvent(Event):
 
     @property
     def pos_front(self) -> Vec3:
-        "The :class:`Vec3` position *in front* of the hit block on the side the block was hit from."
+        """The :class:`Vec3` position *in front* of the hit block on the side the block was hit
+        from."""
         return getattr(self.pos, self.face)()
 
     @classmethod
@@ -135,11 +141,13 @@ class BlockHitEvent(Event):
 class ProjectileHitEvent(Event):
     #: The :class:`Player` that shot/used the projectile
     player: Player
-    #: The target hit, use :attr:`target_block`, :attr:`target_entity` and :attr:`target_player` for details what was hit
+    #: The target hit, use :attr:`target_block`, :attr:`target_entity` and :attr:`target_player`
+    #: for details what was hit
     target: Player | Entity | Block
     #: The type of projectile that was used
     projectile_type: Block
-    #: The :class:`Vec3` position where the projectile hit something. In case a block was hit, this is the block position that was hit
+    #: The :class:`Vec3` position where the projectile hit something. In case a block was hit, this
+    #: is the block position that was hit
     pos: Vec3
     #: The face/side of the block hit, None if an entity or player was hit instead
     face: DIRECTION | None
@@ -167,7 +175,8 @@ class ProjectileHitEvent(Event):
 
     @property
     def pos_front(self) -> Vec3 | None:
-        "The :class:`Vec3` position *in front* of the hit block on the side the block was hit from, or None if no block was hit."
+        """The :class:`Vec3` position *in front* of the hit block on the side the block was hit
+        from, or None if no block was hit."""
         if self.face is not None:
             return getattr(self.pos, self.face)()
         return None
@@ -199,7 +208,8 @@ class ProjectileHitEvent(Event):
 
 
 class SingleEventHandler(_HasServer, Generic[EventType]):
-    """The specific event handler responsible for receiving a certain type of event in different ways."""
+    """The specific event handler responsible for receiving a certain type of event in different
+    ways."""
 
     def __init__(
         self,
@@ -233,10 +243,12 @@ class SingleEventHandler(_HasServer, Generic[EventType]):
             self._thread_cancelled = True
             if self._stream:
                 self._stream.cancel()
-            if self._thread:
+            # at interpreter shutdown joining is not allowed (3.14+); the daemon thread just ends
+            if self._thread and self._thread is not current_thread() and not sys.is_finalizing():
                 logger.debug(self._logp + "_cleanup: joining thread...")
                 self._thread.join()
                 logger.debug(self._logp + "_cleanup: joined thread")
+            # called from a callback (the polling thread itself): it ends after the callback
             self._thread_cancelled, self._thread, self._stream = None, None, None
 
     def _have_thread(self) -> None:
@@ -246,12 +258,14 @@ class SingleEventHandler(_HasServer, Generic[EventType]):
                     if self._thread is None or self._thread_cancelled:
                         if self._thread is not None:  # then _thread_cancelled is True
                             self._cleanup()
-                        assert (
-                            self._thread is None
-                        ), f"{self._logp}Either thread was set with held read lock or cleanup failed!"
-                        assert (
-                            self._thread_cancelled is None
-                        ), f"{self._logp}Thread cancelled was {self._thread_cancelled} in _have_thread!"
+                        assert self._thread is None, (
+                            f"{self._logp}Either thread was set with held read lock or cleanup "
+                            "failed!"
+                        )
+                        assert self._thread_cancelled is None, (
+                            f"{self._logp}Thread cancelled was {self._thread_cancelled} in "
+                            "_have_thread!"
+                        )
                         self._thread_cancelled, self._thread, self._stream = (
                             False,
                             Thread(
@@ -281,6 +295,9 @@ class SingleEventHandler(_HasServer, Generic[EventType]):
                         logger.debug(self._logp + f"_poll: callback with event: {rpc_event}")
                         try:
                             callback(event)
+                            if self._thread is not current_thread():
+                                logger.debug(self._logp + "_poll: stopped inside callback")
+                                return
                         except Exception as e:
                             name = (
                                 callback.__name__
@@ -288,8 +305,8 @@ class SingleEventHandler(_HasServer, Generic[EventType]):
                                 else str(callback)
                             )
                             logger.error(
-                                self._logp
-                                + f"callback {name}({event}) raised error: {type(e).__name__}{e.args}"
+                                self._logp + f"callback {name}({event}) raised error: "
+                                f"{type(e).__name__}{e.args}"
                             )
                             # TODO: potentially propagate error to main thread? (for now, continue)
                 else:
@@ -302,21 +319,31 @@ class SingleEventHandler(_HasServer, Generic[EventType]):
                                 self._logp + "_poll: dropping events due to backlog in queue"
                             )
                             self._event_drop_time = time.time()
+            if self._callbacks and self._thread is current_thread():
+                logger.warning(
+                    self._logp + "the server ended the event stream, registered callbacks will "
+                    "not be called anymore"
+                )
         except grpc.RpcError as e:
-            if hasattr(e, "code") and callable(e.code) and e.code() == grpc.StatusCode.CANCELLED:
-                if self._thread_cancelled:  # is only set to True once! (no lock required)
-                    logger.debug(self._logp + "_poll: stream was cancelled")
-                else:
-                    logger.error(self._logp + "_poll: stream was cancelled, but NOT via cleanup!")
-                    raise e
+            code = e.code() if hasattr(e, "code") and callable(e.code) else None
+            if self._thread_cancelled or self._thread is not current_thread():
+                logger.debug(self._logp + "_poll: stream was cancelled")
+            elif self._callbacks:
+                # e.g. the server was restarted or the plugin reloaded
+                logger.warning(
+                    self._logp + f"the server closed the event stream ({code}), registered "
+                    "callbacks will not be called anymore"
+                )
             else:
-                logger.error(self._logp + f"_poll: stream was closed by RpcError: {e}")
-                raise e
+                # the next poll/get opens a new stream
+                logger.debug(self._logp + f"_poll: the server closed the stream ({code})")
         finally:
-            self._thread_cancelled = True
+            if self._thread is current_thread():
+                self._thread_cancelled = True
 
     def get(self, timeout: int | None = None) -> EventType | None:
-        """Get and potentially wait for at most `timeout` seconds for the next event that was not yet received
+        """Get and potentially wait for at most `timeout` seconds for the next event that was not
+        yet received
         with either :func:`poll` or :func:`get`.
         If `timeout` is None, wait potentially indefinitely for the next event
         or until :func:`stop` is called or the connection closes.
@@ -325,12 +352,15 @@ class SingleEventHandler(_HasServer, Generic[EventType]):
 
            This function checks periodically (every few seconds) if :func:`stop` was called and
            whether the connection was closed while waiting.
-           If either of these checks is true, then eventually this function will stop waiting and return None.
+           If either of these checks is true, then eventually this function will stop waiting and
+           return None.
 
-        :param timeout: time in seconds to wait for at most for next event, if None may wait indefinitely, defaults to None
+        :param timeout: time in seconds to wait for at most for next event, if None may wait
+            indefinitely, defaults to None
         :type timeout: int | None, optional
         :raises RuntimeError: if called while a callback is registered
-        :return: the next event of that type since last poll, or None if not received within `timeout` seconds
+        :return: the next event of that type since last poll, or None if not received within
+            `timeout` seconds
         :rtype: EventType | None
         """
         if self._callbacks:
@@ -357,7 +387,8 @@ class SingleEventHandler(_HasServer, Generic[EventType]):
         This function does not block and returns immediately.
 
         :raises RuntimeError: if called while a callback is registered
-        :return: the next event of that type if one has already been received since last poll, else None
+        :return: the next event of that type if one has already been received since last poll, else
+            None
         :rtype: EventType | None
         """
         if self._callbacks:
@@ -417,7 +448,8 @@ class SingleEventHandler(_HasServer, Generic[EventType]):
 
     def stop(self) -> None:
         """Stop the receiving of this event type and clear all events and callbacks.
-        Calling either :func:`poll`, :func:`get` or :func:`register` afterwards will start receiving events again.
+        Calling either :func:`poll`, :func:`get` or :func:`register` afterwards will start
+        receiving events again.
         """
         with self._thread_lock.for_write():
             self._cleanup()
@@ -442,19 +474,24 @@ class EventHandler(_HasServer):
     - :class:`PlayerDeathEvent` triggers whenever a player dies.
 
     - :class:`ChatEvent` triggers whenever someone writes in the chat.
-      This does *not* trigger for ``/``-commands, :func:`postToChat`, direct console messages or other server logs.
+      This does *not* trigger for ``/``-commands, :func:`postToChat`, direct console messages or
+      other server logs.
 
-    - :class:`BlockHitEvent` triggers whenever a player clicks on a block with either the left or right mouse button.
-      It does *not* matter whether the click had any in game effect as long as the block was reachable for the player.
+    - :class:`BlockHitEvent` triggers whenever a player clicks on a block with either the left or
+      right mouse button.
+      It does *not* matter whether the click had any in game effect as long as the block was
+      reachable for the player.
 
     - :class:`ProjectileHitEvent` triggers whenever a player hits *anything* with a projectile.
-      This does *not* trigger for projectiles that were not fired by the player, such as by dispensers or skeletons.
+      This does *not* trigger for projectiles that were not fired by the player, such as by
+      dispensers or skeletons.
 
     There are two mutually exclusive ways how to receive events:
 
     - **Polling:**
 
-      The :func:`poll` function on the corresponding :class:`SingleEventHandler` can be called to receive the events
+      The :func:`poll` function on the corresponding :class:`SingleEventHandler` can be called to
+      receive the events
       of that type since the last call to that :func:`poll` or :func:`get` function.
 
       .. code-block:: python
@@ -462,7 +499,8 @@ class EventHandler(_HasServer):
          for event in mc.events.projectile_hit.poll():
              mc.postToChat(f"Player {event.player} hit {event.target}")
 
-      Alternatively, the :func:`get` or :func:`get_nowait` functions on the corresponding :class:`SingleEventHandler`
+      Alternatively, the :func:`get` or :func:`get_nowait` functions on the corresponding
+      :class:`SingleEventHandler`
       can be called to get (and potentially wait) for the next event of that type.
 
       .. code-block:: python
@@ -475,9 +513,12 @@ class EventHandler(_HasServer):
 
     - **Register Callback:**
 
-      The :func:`register` function on the corresponding :class:`SingleEventHandler` can register another function as a callback.
-      That function is then called for each event as it arrives with the event as the argument to the callback function.
-      Multiple functions can be registered for the same event, in which case the functions are called in order they were registered in.
+      The :func:`register` function on the corresponding :class:`SingleEventHandler` can register
+      another function as a callback.
+      That function is then called for each event as it arrives with the event as the argument to
+      the callback function.
+      Multiple functions can be registered for the same event, in which case the functions are
+      called in order they were registered in.
 
       .. code-block:: python
 
@@ -486,12 +527,15 @@ class EventHandler(_HasServer):
 
          mc.events.projectile_hit.register(myfunc)
 
-    These methods of receiving events are mutually exclusive *for the same event type* because registering a function will also consume the events.
-    Calling the poll function for an event type where a function is registered as callback will raise a RuntimeException.
+    These methods of receiving events are mutually exclusive *for the same event type* because
+    registering a function will also consume the events.
+    Calling the poll function for an event type where a function is registered as callback will
+    raise a RuntimeException.
 
     .. note::
 
-       In both cases, events will only be captured *after the first call* to either :func:`poll`, :func:`get`, :func:`get_nowait` or :func:`register`
+       In both cases, events will only be captured *after the first call* to either :func:`poll`,
+       :func:`get`, :func:`get_nowait` or :func:`register`
        and indefinitely afterwards until :func:`stop` is called.
 
     """
@@ -545,8 +589,10 @@ class EventHandler(_HasServer):
         return self._get_or_create_poller(pb.EVENT_PROJECTILE_HIT, ProjectileHitEvent)
 
     def stopEventPollingAndClearCallbacks(self) -> None:
-        """Stops all active event capturing and clears event backlogs and registered callback functions.
-        Calling a polling function or registering a callback afterwards, will start capturing events anew.
+        """Stops all active event capturing and clears event backlogs and registered callback
+        functions.
+        Calling a polling function or registering a callback afterwards, will start capturing
+        events anew.
         """
-        for key, poller in self._poller.items():
+        for _key, poller in self._poller.items():
             poller.stop()

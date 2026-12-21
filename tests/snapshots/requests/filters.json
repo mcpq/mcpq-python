@@ -1,0 +1,53 @@
+{
+ "requests": [
+  [
+   "getMaterials",
+   {}
+  ],
+  [
+   "getEntityTypes",
+   {}
+  ]
+ ],
+ "result": [
+  [
+   "'air'",
+   "'blue_bed'",
+   "'oak_sign'",
+   "'oak_stairs'",
+   "'oak_wall_sign'",
+   "'red_bed'",
+   "'spruce_hanging_sign'",
+   "'spruce_wall_hanging_sign'",
+   "'stone'"
+  ],
+  [
+   "'air'",
+   "'blue_bed'",
+   "'diamond_sword'",
+   "'iron_helmet'",
+   "'leather_helmet'",
+   "'oak_sign'",
+   "'oak_stairs'",
+   "'oak_wall_sign'",
+   "'red_bed'",
+   "'spruce_hanging_sign'",
+   "'spruce_wall_hanging_sign'",
+   "'stone'"
+  ],
+  [
+   "'oak_stairs'",
+   "'stone'"
+  ],
+  [
+   "'pig'",
+   "'sheep'"
+  ],
+  [
+   "'pig'",
+   "'player'",
+   "'sheep'"
+  ],
+  "{a:1}"
+ ]
+}

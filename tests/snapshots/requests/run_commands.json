@@ -1,0 +1,34 @@
+{
+ "requests": [
+  [
+   "runCommandWithOptions",
+   {
+    "command": "gamerule doDaylightCycle false"
+   }
+  ],
+  [
+   "runCommandWithOptions",
+   {
+    "blocking": true,
+    "command": "list",
+    "output": true
+   }
+  ],
+  [
+   "accessWorlds",
+   {}
+  ],
+  [
+   "runCommandWithOptions",
+   {
+    "blocking": true,
+    "command": "execute in minecraft:the_nether run list",
+    "output": true
+   }
+  ]
+ ],
+ "result": [
+  "There are 1 of a max of 20 players online: Steve",
+  ""
+ ]
+}

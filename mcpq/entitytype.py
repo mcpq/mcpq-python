@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 import random
-from collections.abc import Sequence
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import asdict, dataclass, field
-from typing import Any, Callable, Iterator
+from typing import Any
 
 from ._base import _HasServer
 from ._proto import minecraft_pb2 as pb
@@ -35,8 +35,10 @@ class EntityTypeFilter(_HasServer, Sequence):
 
     .. note::
 
-       The interface and functions for entities is very similar to blocks, such that :class:`~mcpq.nbt.EntityType` is aliased to :class:`~mcpq.nbt.Block` at the moment.
-       If at a later point the functionality between the two diverges then the classes will split up.
+       The interface and functions for entities is very similar to blocks, such that
+       :class:`~mcpq.nbt.EntityType` is aliased to :class:`~mcpq.nbt.Block` at the moment.
+       If at a later point the functionality between the two diverges then the classes will split
+       up.
     """
 
     def __init__(
@@ -69,8 +71,10 @@ class EntityTypeFilter(_HasServer, Sequence):
             return self.__class__(
                 self._server,
                 [
-                    lambda m: all(ffunc(m) for ffunc in self._filters)
-                    or all(ffunc(m) for ffunc in other._filters)
+                    lambda m: (
+                        all(ffunc(m) for ffunc in self._filters)
+                        or all(ffunc(m) for ffunc in other._filters)
+                    )
                 ],
             )
         return NotImplemented
@@ -80,8 +84,10 @@ class EntityTypeFilter(_HasServer, Sequence):
             return self.__class__(
                 self._server,
                 [
-                    lambda m: all(ffunc(m) for ffunc in self._filters)
-                    and all(ffunc(m) for ffunc in other._filters)
+                    lambda m: (
+                        all(ffunc(m) for ffunc in self._filters)
+                        and all(ffunc(m) for ffunc in other._filters)
+                    )
                 ],
             )
         return NotImplemented
@@ -91,8 +97,10 @@ class EntityTypeFilter(_HasServer, Sequence):
             return self.__class__(
                 self._server,
                 [
-                    lambda m: all(ffunc(m) for ffunc in self._filters)
-                    or all(ffunc(m) for ffunc in other._filters)
+                    lambda m: (
+                        all(ffunc(m) for ffunc in self._filters)
+                        or all(ffunc(m) for ffunc in other._filters)
+                    )
                 ],
             )
         return NotImplemented

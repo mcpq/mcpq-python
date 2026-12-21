@@ -365,9 +365,9 @@ def test_multi_threaded_readwrite_readwrite_exclusive():
     t2.join()
     delta = time.perf_counter() - start
     # definitly at least 3 * SLEEP_TIME but less than 4 * SLEEP_TIME!
-    assert (
-        2.9 * SLEEP_TIME < delta < 3.5 * SLEEP_TIME
-    ), f"Time for both joins should be {2.9 * SLEEP_TIME} < {delta=} < {3.5 * SLEEP_TIME}"
+    assert 2.9 * SLEEP_TIME < delta < 3.5 * SLEEP_TIME, (
+        f"Time for both joins should be {2.9 * SLEEP_TIME} < {delta=} < {3.5 * SLEEP_TIME}"
+    )
 
 
 @pytest.mark.timeout(TIMEOUT)
@@ -390,6 +390,6 @@ def test_multi_threaded_writeread_writeread_exclusive():
     t2.join()
     delta = time.perf_counter() - start
     # definitly at least 3 * SLEEP_TIME but less than 4 * SLEEP_TIME!
-    assert (
-        3.9 * SLEEP_TIME < delta < 4.5 * SLEEP_TIME
-    ), f"Time for both joins should be {3.9 * SLEEP_TIME} < {delta=} < {4.5 * SLEEP_TIME}"
+    assert 3.9 * SLEEP_TIME < delta < 4.5 * SLEEP_TIME, (
+        f"Time for both joins should be {3.9 * SLEEP_TIME} < {delta=} < {4.5 * SLEEP_TIME}"
+    )

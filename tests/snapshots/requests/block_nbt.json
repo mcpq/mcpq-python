@@ -1,0 +1,24 @@
+{
+ "requests": [
+  [
+   "runCommandWithOptions",
+   {
+    "blocking": true,
+    "command": "data get block 1 2 3",
+    "output": true
+   }
+  ],
+  [
+   "runCommandWithOptions",
+   {
+    "blocking": true,
+    "command": "data get block 5 5 5",
+    "output": true
+   }
+  ]
+ ],
+ "result": [
+  "{BurnTime:0s,id:\"minecraft:furnace\"}",
+  null
+ ]
+}

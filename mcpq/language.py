@@ -1,7 +1,8 @@
 from locale import getlocale as _getlocale
 
 LOCALE_OVERWRITE: str | None = None
-"""overwrite locale that should be used instead of module `locale`, e.g., ``"de_DE"`` or ``"en_US"``"""
+"""overwrite locale that should be used instead of module `locale`, e.g., ``"de_DE"`` or
+``"en_US"``"""
 
 
 def use_german():
