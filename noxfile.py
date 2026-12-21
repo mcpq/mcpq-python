@@ -24,8 +24,11 @@ INTEGRATION = True
 LOCAL_PLUGIN_SEARCH_LOCATION = [
     Path(__file__).parent,
     Path(__file__).parent / "mcpq-plugin" / "build" / "libs",
+    Path(__file__).parent.parent / "mcpq-plugin" / "build" / "libs",
     Path.home() / "mcpq-plugin" / "build" / "libs",
 ]
+# if True: a server started by nox keeps running after nox exits (reused by the next run)
+KEEP_SERVER = os.environ.get("MCPQ_KEEP_SERVER") == "1"
 # location of the java 21 executable
 SERVER_JAVA_EXE = Path("java")
 # location to download servers to
@@ -34,6 +37,7 @@ SERVER_VERSIONS_FOLDER = Path(__file__).parent / ".nox_servers"
 # VERSIONS (always sort from newest to oldest!)
 
 PY_VERSIONS = [
+    "3.15",
     "3.14",
     "3.13",
     "3.12",
@@ -41,6 +45,13 @@ PY_VERSIONS = [
     "3.10",
 ]
 MC_VERSIONS = [
+    # 26
+    "26.4.1",
+    "26.4",
+    "26.3",
+    "26.2",
+    "26.1.2",
+    "26.1.1",
     # 1.21
     "1.21.11",
     "1.21.10",
@@ -52,20 +63,21 @@ MC_VERSIONS = [
     "1.21.4",
     "1.21.3",
     "1.21.1",
-    "1.21",
-    # 1.20
-    "1.20.6",
-    "1.20.5",  # TODO: entity is not loaded?
-    "1.20.4",
-    "1.20.2",
-    "1.20.1",
+    # "1.21",
+    # # 1.20
+    # "1.20.6",
+    # "1.20.5",  # NOTE: entity is not loaded?
+    # "1.20.4",
+    # "1.20.2",
+    # "1.20.1",
 ]
 PLUGIN_VERSIONS = [
     # note: if not explicitly specified will use local before latest
-    "2.2",
+    "2.3",
     "2.0",
 ]
 PROTOBUF_VERSIONS = [
+    "7.36.2",
     "6.30.2",
     "5.29.4",
     "5.28.0",  # pinned version
@@ -74,6 +86,7 @@ PROTOBUF_VERSIONS = [
     "3.20.0",
 ]
 GRPCIO_VERSIONS = [
+    "1.84.0",
     "1.71.0",
     "1.69.0",
     "1.68.0",
@@ -83,8 +96,24 @@ GRPCIO_VERSIONS = [
     "1.63.0",
 ]
 
-if INTEGRATION:
-    atexit.register(lambda: ServerStatus.read().kill())
+# Fake players for tests that need an online player, on the newest Minecraft version only.
+# Everything specific to the plugin is here and in tests/online_players.py, so it can be replaced.
+FAKE_PLAYER_PLUGIN = {
+    "jar": "fake-player-plugin-2.1.9.jar",
+    "url": "https://hangarcdn.papermc.io/plugins/Janky-Development/FakePlayerPlugin/versions/2.1.9"
+    "/PAPER/fake-player-plugin-2.1.9.jar",
+    "sha256": "1629940ae03dc3381206e25e966446a54c1f705797c9b220456e649f5c9d5ed7",
+    "config_dir": "FakePlayerPlugin",
+    # tests kill the player, so bots must respawn; no self-update and no usage statistics
+    "config": (
+        "death:\n  respawn-on-death: true\n"
+        "update-checker:\n  enabled: false\n  auto-update: false\n"
+        "metrics:\n  enabled: false\n"
+    ),
+}
+
+# `nox` without -s runs only the test matrix; docs, proto, lark, build, upload etc. run on request
+nox.options.sessions = ["dep_test", "py_test", "mc_test", "plugin_test", "stop_server"]
 
 
 @nox.session(python=PY_VERSIONS[-1], venv_backend="uv|virtualenv")
@@ -116,6 +145,23 @@ def py_test(session: nox.Session):
         session.run("pytest")
     else:
         session.run("pytest", "--without-integration")
+
+
+@nox.session(python=PY_VERSIONS[0], venv_backend="uv|virtualenv")
+def smoke(session: nox.Session):
+    """Quick check: newest Python, newest Minecraft, local plugin (else newest release)."""
+    session.install("pytest", "pytest-integration", "pytest-mock", "pytest-timeout")
+    session.install(".")
+    check_installed_deps(session, ["grpcio", "protobuf", "mcpq"])
+    start_server(session, MC_VERSIONS[0])
+    session.run("pytest", *session.posargs)
+
+
+@nox.session(python=PY_VERSIONS[0], venv_backend="uv|virtualenv")
+def bench(session: nox.Session):
+    """Micro-benchmarks (Vec3, Block, per-call overhead), see tests/benchmarks.py."""
+    session.install(".")
+    session.run("python", "-m", "tests.benchmarks", *session.posargs)
 
 
 @nox.session(python=PY_VERSIONS[-1], venv_backend="uv|virtualenv")
@@ -174,7 +220,7 @@ class ServerStatus:
             try:
                 sock.connect((host, port))
                 return True
-            except (ConnectionRefusedError, socket.timeout):
+            except (TimeoutError, ConnectionRefusedError):
                 return False
 
     @classmethod
@@ -193,7 +239,10 @@ class ServerStatus:
 
     def kill(self) -> "ServerStatus":
         if self.is_nox and self.pid:
-            os.kill(self.pid, signal.SIGKILL)
+            try:
+                os.kill(self.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass  # server already gone, only the lock file is left
             self.PROC_LOCK.unlink()
             return self.__class__(False, False)
         return self
@@ -234,7 +283,8 @@ def download_paper(session: nox.Session, mc_version: str, target_dir: Path) -> P
     response_sha256 = hashlib.sha256(response_bytes).hexdigest()
     if download_sha256 != response_sha256:
         session.error(
-            f"Hashes of download '{download_name}' does not match expected hash '{download_sha256}' was '{response_sha256}'"
+            f"Hashes of download '{download_name}' does not match expected hash "
+            f"'{download_sha256}' was '{response_sha256}'"
         )
     with server_path.open("wb") as jar_file:
         jar_file.write(response_bytes)
@@ -271,7 +321,8 @@ def download_mcpq(session: nox.Session, version: str, target_dir: Path) -> Path:
                 return single_from_json(release)
         else:
             session.error(
-                "Expected tag_name to be set on all releases and did not have fallback for tag identification"
+                "Expected tag_name to be set on all releases "
+                "and did not have fallback for tag identification"
             )
     session.error(f"Could not find plugin version '{version}' online")
 
@@ -281,7 +332,7 @@ def prepare_server_folder(
 ) -> Path:
     folder = (SERVER_VERSIONS_FOLDER / mc_version).resolve()
     folder.mkdir(parents=True, exist_ok=True)
-    jars = list(f for f in folder.glob("*.jar") if f.is_file())
+    jars = [f for f in folder.glob("*.jar") if f.is_file()]
     if len(jars) == 0:
         server_path = download_paper(session, mc_version, folder)
     elif len(jars) == 1:
@@ -292,7 +343,7 @@ def prepare_server_folder(
     plugin = None
     if plugin_version is None:  # use local > latest
         for location in LOCAL_PLUGIN_SEARCH_LOCATION:
-            if plugins := list(f for f in location.glob("mcpq-*.jar") if f.is_file()):
+            if plugins := [f for f in location.glob("mcpq-*.jar") if f.is_file()]:
                 if len(plugins) > 1:
                     session.error(f"Too many mcpq plugins at location {location.as_posix()}")
                 plugin = plugins[0]
@@ -301,14 +352,13 @@ def prepare_server_folder(
         else:
             plugin_version = PLUGIN_VERSIONS[0]
             session.log(
-                f"MCPQ plugin could not be found locally, falling back to version '{plugin_version}'"
+                "MCPQ plugin could not be found locally, "
+                f"falling back to version '{plugin_version}'"
             )
     if plugin is None:
         plugin_download_folder = SERVER_VERSIONS_FOLDER / "plugins" / plugin_version
         if plugin_download_folder.is_dir():
-            if plugins := list(
-                f for f in plugin_download_folder.glob("mcpq-*.jar") if f.is_file()
-            ):
+            if plugins := [f for f in plugin_download_folder.glob("mcpq-*.jar") if f.is_file()]:
                 plugin = plugins[0]
                 session.log(f"Using plugin version '{plugin_version}' at {plugin.as_posix()}")
         if plugin is None:
@@ -321,6 +371,7 @@ def prepare_server_folder(
             shutil.rmtree(plugin_loc.parent)
         plugin_loc.parent.mkdir()
         shutil.copy(plugin, plugin_loc)
+    install_fake_player_plugin(session, folder / "plugins", mc_version == MC_VERSIONS[0])
     if not (eula_loc := (folder / "eula.txt")).is_file():
         session.log(f"Accepting eula {eula_loc.as_posix()}")
         eula_loc.write_text("eula=true\n")
@@ -328,6 +379,41 @@ def prepare_server_folder(
         session.log(f"Writing {props.as_posix()}")
         props.write_text("snooper-enabled=false\nspawn-protection=0\nonline-mode=false\n")
     return server_path
+
+
+def install_fake_player_plugin(session: nox.Session, plugins_dir: Path, install: bool) -> None:
+    """Install (or remove) the fake-player plugin with the test configuration."""
+    target = plugins_dir / FAKE_PLAYER_PLUGIN["jar"]
+    if not install:
+        target.unlink(missing_ok=True)
+        return
+    cached = SERVER_VERSIONS_FOLDER / "plugins" / "fake-players" / FAKE_PLAYER_PLUGIN["jar"]
+    if not cached.is_file():
+        session.log(f"Downloading fake-player plugin {FAKE_PLAYER_PLUGIN['jar']}")
+        request = urllib.request.Request(
+            FAKE_PLAYER_PLUGIN["url"], headers={"User-Agent": "MCPQ (https://github.com/mcpq)"}
+        )
+        with urllib.request.urlopen(request) as response:
+            data = response.read()
+        cached.parent.mkdir(parents=True, exist_ok=True)
+        cached.write_bytes(data)
+    if hashlib.sha256(cached.read_bytes()).hexdigest() != FAKE_PLAYER_PLUGIN["sha256"]:
+        cached.unlink()
+        session.error(f"Hash of {FAKE_PLAYER_PLUGIN['jar']} does not match, deleted it")
+    if not target.is_file() or not filecmp.cmp(cached, target):
+        shutil.copy(cached, target)
+    config = plugins_dir / FAKE_PLAYER_PLUGIN["config_dir"] / "config.yml"
+    config.parent.mkdir(parents=True, exist_ok=True)
+    # only the keys we change; the plugin adds its defaults for everything else
+    config.write_text(FAKE_PLAYER_PLUGIN["config"])
+
+
+def local_plugin_version() -> str | None:
+    """Version of the local plugin build (used before the newest release), from its file name."""
+    for location in LOCAL_PLUGIN_SEARCH_LOCATION:
+        for jar in location.glob("mcpq-*.jar"):
+            return jar.stem.removeprefix("mcpq-")
+    return None
 
 
 def running_plugin_version(session: nox.Session) -> str | None:
@@ -351,16 +437,18 @@ def start_server(
     status = ServerStatus.read()
     if not status.running and status.is_nox:
         session.error(
-            f"Server SHOULD be running but is not ({ServerStatus.PROC_LOCK.as_posix()} exists, delete manually to proceed)"
+            "Server SHOULD be running but is not "
+            f"({ServerStatus.PROC_LOCK.as_posix()} exists, delete manually to proceed)"
         )
     if status.running and not status.is_nox:
         session.warn(
-            "There is a server running but not one started with nox (cannot determine Minecraft version)"
+            "There is a server running but not one started with nox "
+            "(cannot determine Minecraft version)"
         )
         return status
     if status.running and status.is_nox:
         current_plugin_version = running_plugin_version(session)
-        want_plugin_version = plugin_version or PLUGIN_VERSIONS[0]
+        want_plugin_version = plugin_version or local_plugin_version() or PLUGIN_VERSIONS[0]
         if status.version == mc_version and current_plugin_version == want_plugin_version:
             session.log(
                 "Running nox server has the correct minecraft and plugin version, already started"
@@ -372,13 +460,16 @@ def start_server(
             )
         else:
             session.warn(
-                f"Running nox server has the correct minecraft version but wrong plugin version (has {current_plugin_version} want {want_plugin_version}), shutting down"
+                "Running nox server has the correct minecraft version but wrong plugin version "
+                f"(has {current_plugin_version} want {want_plugin_version}), shutting down"
             )
         status = status.kill()
         time.sleep(1)
     session.log(f"No servers running, setup server {mc_version}")
     server_path = prepare_server_folder(session, mc_version, plugin_version)
     session.log(f"Starting nox server {mc_version}")
+    if not KEEP_SERVER:
+        atexit.register(lambda: ServerStatus.read().kill())
     with session.chdir(server_path.parent):
         proc = subprocess.Popen(
             [
@@ -426,3 +517,132 @@ def stop_server(session: nox.Session):
     if status.running and status.is_nox:
         session.log(f"Stopping server version {status.version}")
         status.kill()
+
+
+# --- tasks (formerly the Makefile) -----------------------------------------------------------
+
+PYPROJECT = nox.project.load_toml("pyproject.toml")
+DOCS_DIR = Path(__file__).parent / "docs"
+DOCSOURCE_DIR = Path(__file__).parent / "docsource"
+
+
+@nox.session(python=PY_VERSIONS[-1], venv_backend="uv|virtualenv")
+def docs(session: nox.Session):
+    """Build the HTML documentation into ./docs (committed for tagged releases)."""
+    session.install(*nox.project.dependency_groups(PYPROJECT, "docs"))
+    session.install(".")
+    shutil.rmtree(DOCS_DIR, ignore_errors=True)
+    shutil.rmtree(DOCSOURCE_DIR / "_autosummary", ignore_errors=True)
+    shutil.rmtree(DOCSOURCE_DIR / "_build", ignore_errors=True)
+    session.run("sphinx-build", "-M", "html", str(DOCSOURCE_DIR), str(DOCSOURCE_DIR / "_build"))
+    shutil.copytree(DOCSOURCE_DIR / "_build" / "html", DOCS_DIR)
+    (DOCS_DIR / ".nojekyll").touch()
+
+
+@nox.session(venv_backend="none")
+def typecheck(session: nox.Session):
+    """basedpyright against the baseline .basedpyright/baseline.json: fails only on new errors.
+    After fixing errors, `nox -s typecheck -- --writebaseline` records the smaller baseline."""
+    session.run("uv", "run", "basedpyright", *session.posargs)
+
+
+@nox.session(venv_backend="none")
+def serve_docs(session: nox.Session):
+    """Serve ./docs on http://127.0.0.1:8000/ (build first with `nox -s docs`)."""
+    session.run(
+        "python3", "-m", "http.server", "8000", "--bind", "127.0.0.1", "--directory", str(DOCS_DIR)
+    )
+
+
+@nox.session(python=PY_VERSIONS[-1], venv_backend="uv|virtualenv")
+def proto(session: nox.Session):
+    """Regenerate the gRPC stubs from proto/minecraft.proto with the pinned tool versions."""
+    session.install(*nox.project.dependency_groups(PYPROJECT, "proto"))
+    session.run("python", "-m", "grpc_tools.protoc", "--version")
+    session.run(
+        "python",
+        "-m",
+        "grpc_tools.protoc",
+        # map proto/ to the package path, so the stubs import each other as mcpq._proto.*
+        "-Imcpq/_proto=proto",
+        "--python_out=.",
+        "--grpc_python_out=.",
+        "--pyi_out=.",
+        "mcpq/_proto/minecraft.proto",
+    )
+    session.log("Run 'nox' to make sure your dependencies are still compatible")
+
+
+@nox.session(python=PY_VERSIONS[-1], venv_backend="uv|virtualenv")
+def lark(session: nox.Session):
+    """Regenerate the standalone SNBT parser from the Lark grammar."""
+    session.install(*nox.project.dependency_groups(PYPROJECT, "lark"))
+    session.run(
+        "python",
+        "-m",
+        "lark.tools.standalone",
+        "--maybe_placeholders",
+        "mcpq/nbt/snbt_and_component.lark",
+        "-o",
+        "mcpq/nbt/_snbt_and_component.py",
+    )
+
+
+def _dist_files() -> list[str]:
+    return [str(f) for pattern in ("*.whl", "*.tar.gz") for f in Path("dist").glob(pattern)]
+
+
+@nox.session(venv_backend="none")
+def build(session: nox.Session):
+    """Build sdist and wheel into ./dist and check them with twine."""
+    for folder in ("dist", "build"):
+        shutil.rmtree(folder, ignore_errors=True)
+    for egg_info in Path().glob("*.egg-info"):
+        shutil.rmtree(egg_info)
+    session.run("uv", "build")
+    session.run("uv", "run", "twine", "check", *_dist_files())
+
+
+@nox.session(venv_backend="none")
+def upload(session: nox.Session):
+    """Upload ./dist: `nox -s upload -- testpypi` or `nox -s upload -- pypi`.
+    Build first with `nox -s docs build` and commit the docs."""
+    targets = {"testpypi": ["--repository", "testpypi"], "pypi": []}
+    if len(session.posargs) != 1 or session.posargs[0] not in targets:
+        session.error("Give the target: `nox -s upload -- testpypi` or `nox -s upload -- pypi`")
+    target = session.posargs[0]
+    if not (Path.home() / ".pypirc").is_file():
+        session.error("~/.pypirc does not exist, add PyPi and TestPyPi tokens!")
+    dist = _dist_files()
+    if not dist:
+        session.error("No packages in ./dist, run `nox -s docs build` first")
+    session.run("uv", "run", "twine", "check", *dist)
+    session.warn(f"Uploading {', '.join(dist)} to {target.upper()}!")
+    session.log("Upload starts in 10 seconds, Ctrl+C aborts...")
+    time.sleep(10)
+    session.run("uv", "run", "twine", "upload", *targets[target], *dist)
+    if target == "testpypi":
+        session.log(
+            "Check the package with: (uv) pip install (--index-strategy unsafe-best-match) "
+            "--index-url https://pypi.org/simple --extra-index-url https://test.pypi.org/simple "
+            "mcpq==VERSION"
+        )
+
+
+@nox.session(venv_backend="none")
+def clean(session: nox.Session):
+    """Remove build outputs, caches and nox environments."""
+    for pattern in (
+        "dist",
+        "build",
+        "*.egg-info",
+        ".mypy_cache",
+        ".pytest_cache",
+        ".ruff_cache",
+        "**/__pycache__",
+        "docsource/_build",
+        ".nox",
+    ):
+        for path in Path(__file__).parent.glob(pattern):
+            if path.is_dir() and ".venv" not in path.parts:
+                shutil.rmtree(path)

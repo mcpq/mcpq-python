@@ -1,0 +1,124 @@
+{
+ "requests": [
+  [
+   "spawnEntity",
+   {
+    "location": {
+     "pos": {
+      "y": 64.0
+     }
+    },
+    "type": "pig"
+   }
+  ],
+  [
+   "setEntity",
+   {
+    "id": "00000000-0000-0000-0000-000000000001",
+    "location": {
+     "pos": {
+      "x": 1.0,
+      "y": 65.0,
+      "z": 1.0
+     }
+    }
+   }
+  ],
+  [
+   "setEntity",
+   {
+    "id": "00000000-0000-0000-0000-000000000001",
+    "location": {
+     "orientation": {
+      "yaw": -90.0
+     }
+    }
+   }
+  ],
+  [
+   "accessWorlds",
+   {}
+  ],
+  [
+   "setEntity",
+   {
+    "id": "00000000-0000-0000-0000-000000000001",
+    "location": {
+     "pos": {
+      "x": 2.0,
+      "y": 66.0,
+      "z": 2.0
+     },
+     "world": {
+      "name": "world_nether"
+     }
+    }
+   }
+  ],
+  [
+   "runCommandWithOptions",
+   {
+    "command": "execute as 00000000-0000-0000-0000-000000000001 at @s run effect give @s speed 10 2 true"
+   }
+  ],
+  [
+   "getServerInfo",
+   {}
+  ],
+  [
+   "runCommandWithOptions",
+   {
+    "command": "execute as 00000000-0000-0000-0000-000000000001 at @s run item replace entity @s armor.head with iron_helmet[enchantments={\"minecraft:binding_curse\":1},unbreakable={},dyed_color=11546150] 1"
+   }
+  ],
+  [
+   "runCommandWithOptions",
+   {
+    "command": "execute as 00000000-0000-0000-0000-000000000001 at @s run item replace entity @s weapon.mainhand with diamond_sword 2"
+   }
+  ],
+  [
+   "runCommandWithOptions",
+   {
+    "command": "execute as 00000000-0000-0000-0000-000000000001 at @s run kill"
+   }
+  ],
+  [
+   "runCommandWithOptions",
+   {
+    "command": "execute as 00000000-0000-0000-0000-000000000001 at @s run tp ~ -50000 ~"
+   }
+  ],
+  [
+   "runCommandWithOptions",
+   {
+    "command": "execute as 00000000-0000-0000-0000-000000000001 at @s run kill"
+   }
+  ],
+  [
+   "runCommandWithOptions",
+   {
+    "command": "tp @e[type=!player] 0 -50000 0"
+   }
+  ],
+  [
+   "runCommandWithOptions",
+   {
+    "command": "kill @e[type=!player]"
+   }
+  ],
+  [
+   "runCommandWithOptions",
+   {
+    "command": "execute in minecraft:the_nether run tp @e[type=zombie] 0 -50000 0"
+   }
+  ],
+  [
+   "runCommandWithOptions",
+   {
+    "command": "execute in minecraft:the_nether run kill @e[type=zombie]"
+   }
+  ]
+ ],
+ "result": null
+}

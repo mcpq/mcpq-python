@@ -1,0 +1,109 @@
+{
+ "requests": [
+  [
+   "getPlayers",
+   {}
+  ],
+  [
+   "setPlayer",
+   {
+    "location": {
+     "pos": {
+      "x": 10.0,
+      "y": 70.0,
+      "z": 10.0
+     }
+    },
+    "name": "Steve"
+   }
+  ],
+  [
+   "accessWorlds",
+   {}
+  ],
+  [
+   "setPlayer",
+   {
+    "location": {
+     "world": {
+      "name": "world_the_end"
+     }
+    },
+    "name": "Steve"
+   }
+  ],
+  [
+   "runCommandWithOptions",
+   {
+    "command": "execute as Steve at @s run gamemode creative"
+   }
+  ],
+  [
+   "runCommandWithOptions",
+   {
+    "command": "execute as Steve at @s run gamemode adventure"
+   }
+  ],
+  [
+   "runCommandWithOptions",
+   {
+    "command": "execute as Steve at @s run gamemode survival"
+   }
+  ],
+  [
+   "runCommandWithOptions",
+   {
+    "command": "execute as Steve at @s run gamemode spectator"
+   }
+  ],
+  [
+   "runCommandWithOptions",
+   {
+    "command": "execute as Steve at @s run give @s diamond_sword 3"
+   }
+  ],
+  [
+   "runCommandWithOptions",
+   {
+    "command": "execute as Steve at @s run give @s oak_stairs[waterlogged=true] 1"
+   }
+  ],
+  [
+   "runCommandWithOptions",
+   {
+    "command": "execute as Steve at @s run effect give @s night_vision infinite 0 false"
+   }
+  ],
+  [
+   "runCommandWithOptions",
+   {
+    "command": "op Steve"
+   }
+  ],
+  [
+   "runCommandWithOptions",
+   {
+    "command": "deop Steve"
+   }
+  ],
+  [
+   "runCommandWithOptions",
+   {
+    "command": "kick Steve"
+   }
+  ],
+  [
+   "runCommandWithOptions",
+   {
+    "command": "ban Steve"
+   }
+  ],
+  [
+   "runCommandWithOptions",
+   {
+    "command": "pardon Steve"
+   }
+  ]
+ ],
+ "result": null
+}

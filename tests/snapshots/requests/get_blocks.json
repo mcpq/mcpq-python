@@ -1,0 +1,79 @@
+{
+ "requests": [
+  [
+   "setBlock",
+   {
+    "info": {
+     "blockData": "[facing=\"north\"]",
+     "blockType": "oak_stairs"
+    },
+    "pos": {
+     "x": 1,
+     "y": 2,
+     "z": 3
+    }
+   }
+  ],
+  [
+   "getBlock",
+   {
+    "pos": {
+     "x": 1,
+     "y": 2,
+     "z": 3
+    }
+   }
+  ],
+  [
+   "getBlock",
+   {
+    "pos": {
+     "x": 1,
+     "y": 2,
+     "z": 3
+    },
+    "withData": true
+   }
+  ],
+  [
+   "getBlock",
+   {
+    "pos": {
+     "x": 1,
+     "y": 2,
+     "z": 3
+    }
+   }
+  ],
+  [
+   "getBlock",
+   {
+    "pos": {}
+   }
+  ],
+  [
+   "getHeight",
+   {
+    "x": 1,
+    "z": 3
+   }
+  ],
+  [
+   "getHeight",
+   {
+    "x": 1,
+    "z": 3
+   }
+  ]
+ ],
+ "result": [
+  "'oak_stairs'",
+  "'oak_stairs[facing=\"north\"]'",
+  [
+   "'oak_stairs'",
+   "'air'"
+  ],
+  2,
+  "Vec3(x=1, y=2, z=3)"
+ ]
+}

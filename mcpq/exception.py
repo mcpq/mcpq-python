@@ -1,3 +1,5 @@
+import warnings
+
 from ._proto import minecraft_pb2 as pb
 from .language import use_german
 
@@ -13,11 +15,27 @@ __all__ = [
     "EntityTypeNotFound",
     "EntityNotSpawnable",
     "EntityNotFound",
+    "MCPQWarning",
+    "MCPQDeprecationWarning",
 ]
 
 
 class MCPQError(Exception):
     pass
+
+
+class MCPQWarning(Warning):
+    """Warnings issued by mcpq. They are always shown, unless the user's own warning filters
+    (set after importing mcpq) say otherwise."""
+
+
+class MCPQDeprecationWarning(DeprecationWarning):
+    """Deprecation warnings issued by mcpq; always shown like :class:`MCPQWarning`."""
+
+
+# inserted once at import; filters added later by the user take precedence
+warnings.filterwarnings("always", category=MCPQWarning)
+warnings.filterwarnings("always", category=MCPQDeprecationWarning)
 
 
 class UnknownError(MCPQError):
@@ -169,6 +187,11 @@ exc_en = {
 }
 
 
+class _UnknownStatusCode(UnknownError, NotImplementedError):
+    """A status code this version of the library does not know (e.g. from a newer plugin).
+    Also a :class:`NotImplementedError`, which is what earlier versions raised."""
+
+
 def exception_from_status(status: pb.Status) -> Exception:
     exc = exc_de if use_german() else exc_en
     if status.code in exc.keys():
@@ -178,7 +201,7 @@ def exception_from_status(status: pb.Status) -> Exception:
         else:
             return e(default)
     else:
-        return NotImplementedError(f"The error code {status.code} is not implemented")
+        return _UnknownStatusCode(f"The error code {status.code} is not implemented")
 
 
 def raise_on_error(status: pb.Status) -> None:

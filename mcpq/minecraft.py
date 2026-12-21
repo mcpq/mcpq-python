@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import sys
 from typing import Literal
 
 import grpc
@@ -9,7 +10,7 @@ from ._base import _HasServer, _SharedBase
 from ._proto import MinecraftStub
 from ._proto import minecraft_pb2 as pb
 from ._server import _Server
-from ._util import deprecated
+from ._util import _title_component, deprecated
 from .entity import Entity
 from .entitytype import EntityTypeFilter
 from .events import EventHandler
@@ -24,8 +25,10 @@ __all__ = ["Minecraft"]
 
 
 class Minecraft(_DefaultWorld, _SharedBase, _HasServer):
-    """:class:`Minecraft` is the main object of interacting with Minecraft servers that have the mcpq-plugin_.
-    When constructing the class, a ``host`` and ``port`` of the server should be provided to which a connection will be built. They default to ``"localhost"`` and ``1789`` respectively.
+    """:class:`Minecraft` is the main object of interacting with Minecraft servers that have the
+    mcpq-plugin_.
+    When constructing the class, a ``host`` and ``port`` of the server should be provided to which
+    a connection will be built. They default to ``"localhost"`` and ``1789`` respectively.
     All other worlds, events, entities and more are then received via the methods of that instance.
 
     .. _mcpq-plugin: https://github.com/mcpq/mcpq-plugin
@@ -38,16 +41,24 @@ class Minecraft(_DefaultWorld, _SharedBase, _HasServer):
 
     .. note::
 
-       Generally, it is sufficient to construct one :class:`Minecraft` instance per server or active connection, as this connection is thread-safe and reusable.
-       However, it is also possible to connect with multiple instances from the same or different hosts at the same time.
+       Generally, it is sufficient to construct one :class:`Minecraft` instance per server or
+       active connection, as this connection is thread-safe and reusable.
+       However, it is also possible to connect with multiple instances from the same or different
+       hosts at the same time.
 
     .. caution::
 
-       The connection used by the server is not encrypted or otherwise secured, meaning that any man-in-the-middle can read and modify any information sent between the program and the Minecraft server.
-       For security reasons it is recommended to connect from the same host as the server is running on. By default, the plugin does only allow connections from ``localhost`` to prevent access from third parties.
+       The connection used by the server is not encrypted or otherwise secured, meaning that any
+       man-in-the-middle can read and modify any information sent between the program and the
+       Minecraft server.
+       For security reasons it is recommended to connect from the same host as the server is
+       running on. By default, the plugin does only allow connections from ``localhost`` to prevent
+       access from third parties.
 
 
-    The :class:`Minecraft` instance is also the default :class:`~mcpq.world.World` and can be used to query :class:`~mcpq.entity.Entity`, :class:`~mcpq.player.Player` and :class:`Event <mcpq.events.EventHandler>` objects from the server.
+    The :class:`Minecraft` instance is also the default :class:`~mcpq.world.World` and can be used
+    to query :class:`~mcpq.entity.Entity`, :class:`~mcpq.player.Player` and :class:`Event
+    <mcpq.events.EventHandler>` objects from the server.
     Checkout the corresponding classes for more information.
 
     .. code::
@@ -61,7 +72,8 @@ class Minecraft(_DefaultWorld, _SharedBase, _HasServer):
        mc.setBlock("obsidian", mc.Vec3(0, 0, 0))  # set obsidian block at origin
        pos = mc.getHighestPos(0, 0).up(1)  # get position above highest ground at 0 0
        stairs = mc.blocks.endswith("_stairs").choice()  # get random block ending in "_stairs"
-       mc.setBlock(stairs.withData({"waterlogged": True}), pos)  # set waterlogged stairs above ground
+       # set waterlogged stairs above ground
+       mc.setBlock(stairs.withData({"waterlogged": True}), pos)
        creeper = mc.spawnEntity("creeper", pos.up(1))  # spawn creeper on stairs
        creeper.giveEffect("invisibility")  # give creeper permanent invisibility effect
        creeper.pos = mc.getPlayer().pos  # teleport creeper to player position
@@ -80,7 +92,8 @@ class Minecraft(_DefaultWorld, _SharedBase, _HasServer):
             "Call to deprecated function getPlayers. Use getPlayerList instead."
         )(self.getPlayerList)
         self.getPlayerNames = deprecated(
-            "Call to deprecated function getPlayerNames. Use [player.name for player in self.getPlayerList()] instead."
+            "Call to deprecated function getPlayerNames. Use [player.name for player in "
+            "self.getPlayerList()] instead."
         )(lambda: [player.name for player in self.getPlayerList()])
 
     def __repr__(self) -> str:
@@ -96,12 +109,16 @@ class Minecraft(_DefaultWorld, _SharedBase, _HasServer):
         logger.debug("Minecraft: _cleanup: done")
 
     def __del__(self) -> None:
+        if sys.is_finalizing():
+            # the process ends anyway; joining threads or closing the channel can fail or hang now
+            return
         logger.debug("Minecraft: __del__: called")
         self._cleanup()
 
     @property
     def host(self) -> str:
-        """The Minecraft server host address this instance is connected to, default is ``localhost``."""
+        """The Minecraft server host address this instance is connected to, default is
+        ``localhost``."""
         return self._addr[0]
 
     @property
@@ -116,7 +133,8 @@ class Minecraft(_DefaultWorld, _SharedBase, _HasServer):
 
     @property
     def EntityType(self) -> type[EntityType]:
-        """Alias for constructing :class:`~mcpq.nbt.EntityType`, e.g., ``mc.EntityType("creeper")``"""
+        """Alias for constructing :class:`~mcpq.nbt.EntityType`, e.g.,
+        ``mc.EntityType("creeper")``"""
         return EntityType
 
     @property
@@ -152,14 +170,16 @@ class Minecraft(_DefaultWorld, _SharedBase, _HasServer):
 
     @property
     def materials(self) -> MaterialFilter:
-        """The :class:`~mcpq.material.MaterialFilter` containing all materials on the server, including types of blocks, items and more.
+        """The :class:`~mcpq.material.MaterialFilter` containing all materials on the server,
+        including types of blocks, items and more.
         Checkout the :class:`~mcpq.material.MaterialFilter` class for examples on filtering.
         """
         return MaterialFilter(self._server, [])
 
     @property
     def entity_types(self) -> EntityTypeFilter:
-        """The :class:`~mcpq.entitytype.EntityTypeFilter` containing all entity-types on the server.
+        """The :class:`~mcpq.entitytype.EntityTypeFilter` containing all entity-types on the
+        server.
         Checkout the :class:`~mcpq.entitytype.EntityTypeFilter` class for examples on filtering.
 
         .. note::
@@ -170,7 +190,8 @@ class Minecraft(_DefaultWorld, _SharedBase, _HasServer):
 
     @property
     def spawnables(self) -> EntityTypeFilter:
-        """The :class:`~mcpq.entitytype.EntityTypeFilter` containing all entity-types on the server that can be spawned with :func:`spawnEntity`.
+        """The :class:`~mcpq.entitytype.EntityTypeFilter` containing all entity-types on the server
+        that can be spawned with :func:`spawnEntity`.
         Equivalent to ``mc.entity_types.spawnable()``.
         Checkout the :class:`~mcpq.entitytype.EntityTypeFilter` class for examples on filtering.
         """
@@ -258,7 +279,9 @@ class Minecraft(_DefaultWorld, _SharedBase, _HasServer):
         :param mode: Display target: ``"title"``, ``"subtitle"``, or ``"actionbar"``.
         :type mode: Literal["actionbar", "subtitle", "title"], optional
         :param color: Text color (Minecraft color name), defaults to ``"white"``.
-        :type color: Literal[ "white", "black", "dark_blue", "dark_green", "dark_aqua", "dark_red", "dark_purple", "gold", "gray", "dark_gray", "blue", "green", "aqua", "red", "light_purple", "yellow"], optional
+        :type color: Literal[ "white", "black", "dark_blue", "dark_green", "dark_aqua", "dark_red",
+            "dark_purple", "gold", "gray", "dark_gray", "blue", "green", "aqua", "red",
+            "light_purple", "yellow"], optional
         :param bold: Render text in bold.
         :type bold: bool, optional
         :param italic: Render text in italics.
@@ -277,9 +300,10 @@ class Minecraft(_DefaultWorld, _SharedBase, _HasServer):
         :type fade_out: int, optional
         """
         self.runCommand(f"title @a times {fade_in}s {duration}s {fade_out}s")
-        self.runCommand(
-            f'title @a {mode} {{"text":"{text}","color":"{color}","bold":{bold},"italic":{italic},"strikethrough":{strikethrough},"underlined":{underlined},"obfuscated":{obfuscated}}}'
+        component = _title_component(
+            text, color, bold, italic, strikethrough, underlined, obfuscated
         )
+        self.runCommand(f"title @a {mode} {component}")
 
     def clearTitle(self) -> None:
         """Clear all currently displayed titles/subtitles/actionbars
@@ -299,7 +323,8 @@ class Minecraft(_DefaultWorld, _SharedBase, _HasServer):
         """Get an entity with a certain `entity_id`, even if it is not loaded.
 
         Normally the `entity_id` is not known ahead of time.
-        Prefer using :func:`getEntities`, :func:`getEntitiesAround` and :func:`spawnEntity`, which all return entities.
+        Prefer using :func:`getEntities`, :func:`getEntitiesAround` and :func:`spawnEntity`, which
+        all return entities.
 
         :param entity_id: the unique entity identified
         :type entity_id: str
@@ -311,7 +336,8 @@ class Minecraft(_DefaultWorld, _SharedBase, _HasServer):
         return entity
 
     def getOfflinePlayer(self, name: str) -> Player:
-        """Get the :class:`~mcpq.player.Player` with the given `name` no matter if the player is online or not.
+        """Get the :class:`~mcpq.player.Player` with the given `name` no matter if the player is
+        online or not.
         Does not raise any errors if the player is offline.
 
         :param name: player name/id
@@ -323,15 +349,19 @@ class Minecraft(_DefaultWorld, _SharedBase, _HasServer):
 
     def getPlayer(self, name: str | None = None) -> Player:
         """Get any currently online player or get the online player with given `name`.
-        Will raise an error if either no player is online, or if the player with given `name` is not online.
+        Will raise an error if either no player is online, or if the player with given `name` is
+        not online.
 
         If you want to check for any currently online players, use :func:`getPlayerList` instead.
 
         .. note::
 
-           There is no guarantee that the player returned will be the same across multiple calls of this function. It may change depending on the order the players joined the server or the implementation of the server.
+           There is no guarantee that the player returned will be the same across multiple calls of
+           this function. It may change depending on the order the players joined the server or the
+           implementation of the server.
 
-        :param name: name of the online :class:`~mcpq.player.Player` that should be returned, or None if any online player will do, defaults to None
+        :param name: name of the online :class:`~mcpq.player.Player` that should be returned, or
+            None if any online player will do, defaults to None
         :type name: str | None, optional
         :return: the player with `name` if name is given, else any online player
         :rtype: Player
@@ -351,11 +381,15 @@ class Minecraft(_DefaultWorld, _SharedBase, _HasServer):
     def getPlayerList(self, names: list[str] | None = None) -> list[Player]:
         """Get all currently online players on the entire server.
         If `names` is provided get all players with the given names only if they are online.
-        Will raise an error if `names` is provided and at least one player with given name is offline.
+        Will raise an error if `names` is provided and at least one player with given name is
+        offline.
 
-        :param names: if given return only players with given names or error if one of the given players is offline, otherwise if `names` is `None` will return all currently online players, defaults to None
+        :param names: if given return only players with given names or error if one of the given
+            players is offline, otherwise if `names` is `None` will return all currently online
+            players, defaults to None
         :type names: list[str] | None, optional
-        :return: the list of all currently online players, or if `names` is provided, only those online players
+        :return: the list of all currently online players, or if `names` is provided, only those
+            online players
         :rtype: list[Player]
         """
         if names is None:
@@ -363,6 +397,11 @@ class Minecraft(_DefaultWorld, _SharedBase, _HasServer):
         else:
             response = self._server.stub.getPlayers(pb.PlayerRequest(names=names))
         raise_on_error(response.status)
+        if names is not None:
+            # the server also matches name prefixes ("St" -> "Steve"), which is another player
+            for name, player in zip(names, response.players, strict=False):
+                if player.name.lower() != name.lower():
+                    raise_on_error(pb.Status(code=pb.PLAYER_NOT_FOUND, extra=name))
         return [self._server.get_or_create_player(player.name) for player in response.players]
 
     @property
@@ -416,7 +455,8 @@ class Minecraft(_DefaultWorld, _SharedBase, _HasServer):
 
         If the given `key` does not exist an exception is raised.
 
-        :param key: Internal name/id of the world, such as ``"minecraft:the_nether"`` or ``"the_nether"``
+        :param key: Internal name/id of the world, such as ``"minecraft:the_nether"`` or
+            ``"the_nether"``
         :type key: str
         :return: The corresponding :class:`~mcpq.world.World` object
         :rtype: World
@@ -449,17 +489,21 @@ class Minecraft(_DefaultWorld, _SharedBase, _HasServer):
 
     def refreshWorlds(self) -> None:
         """Fetches the currently loaded worlds from server and updates the world objects.
-        This should only be called if the loaded worlds on the server change, for example, with the Multiverse Core Plugin.
+        This should only be called if the loaded worlds on the server change, for example, with the
+        Multiverse Core Plugin.
         By default, the worlds will be refreshed on first use only.
         """
         self._server.world_by_name_cache(force_update=True)
 
     def getMinecraftVersion(self) -> str:
-        """The Minecraft version of the server this instance is connected to or None if the version cannot be identified."""
+        """The Minecraft version of the server this instance is connected to or ``"unknown"`` if
+        the version cannot be identified."""
         return self._server.get_mc_version_string()
 
     def getMinecraftVersionTuple(self) -> tuple[int, ...]:
-        """The Minecraft version of the server this instance is connected to as a integer tuple or None if the version cannot be identified (e.g. from non-release candidate servers)."""
+        """The Minecraft version of the server this instance is connected to as a integer tuple or
+        an empty tuple if the version cannot be identified (e.g. from non-release candidate
+        servers)."""
         return self._server.get_mc_version()
 
     def getPluginVersion(self) -> str:

@@ -1,0 +1,24 @@
+{
+ "requests": [
+  [
+   "spawnEntity",
+   {
+    "location": {
+     "pos": {
+      "y": 64.0
+     }
+    },
+    "type": "pig"
+   }
+  ],
+  [
+   "runCommandWithOptions",
+   {
+    "blocking": true,
+    "command": "data get entity 00000000-0000-0000-0000-000000000001",
+    "output": true
+   }
+  ]
+ ],
+ "result": "{Health:10.0f,id:\"minecraft:pig\"}"
+}

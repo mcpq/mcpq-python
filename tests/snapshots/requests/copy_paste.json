@@ -1,0 +1,168 @@
+{
+ "requests": [
+  [
+   "setBlock",
+   {
+    "info": {
+     "blockType": "stone"
+    },
+    "pos": {}
+   }
+  ],
+  [
+   "setBlock",
+   {
+    "info": {
+     "blockData": "[facing=\"east\"]",
+     "blockType": "oak_stairs"
+    },
+    "pos": {
+     "x": 1
+    }
+   }
+  ],
+  [
+   "getBlock",
+   {
+    "pos": {},
+    "withData": true
+   }
+  ],
+  [
+   "getBlock",
+   {
+    "pos": {
+     "z": 1
+    },
+    "withData": true
+   }
+  ],
+  [
+   "getBlock",
+   {
+    "pos": {
+     "x": 1
+    },
+    "withData": true
+   }
+  ],
+  [
+   "getBlock",
+   {
+    "pos": {
+     "x": 1,
+     "z": 1
+    },
+    "withData": true
+   }
+  ],
+  [
+   "setBlock",
+   {
+    "info": {
+     "blockType": "stone"
+    },
+    "pos": {
+     "x": 10
+    }
+   }
+  ],
+  [
+   "setBlock",
+   {
+    "info": {
+     "blockType": "air"
+    },
+    "pos": {
+     "x": 10,
+     "z": 1
+    }
+   }
+  ],
+  [
+   "setBlock",
+   {
+    "info": {
+     "blockData": "[facing=\"east\"]",
+     "blockType": "oak_stairs"
+    },
+    "pos": {
+     "x": 11
+    }
+   }
+  ],
+  [
+   "setBlock",
+   {
+    "info": {
+     "blockType": "air"
+    },
+    "pos": {
+     "x": 11,
+     "z": 1
+    }
+   }
+  ],
+  [
+   "setBlock",
+   {
+    "info": {
+     "blockData": "[facing=\"east\"]",
+     "blockType": "oak_stairs"
+    },
+    "pos": {
+     "x": 20
+    }
+   }
+  ],
+  [
+   "setBlock",
+   {
+    "info": {
+     "blockType": "stone"
+    },
+    "pos": {
+     "x": 20,
+     "z": 1
+    }
+   }
+  ],
+  [
+   "setBlock",
+   {
+    "info": {
+     "blockType": "air"
+    },
+    "pos": {
+     "x": 21
+    }
+   }
+  ],
+  [
+   "setBlock",
+   {
+    "info": {
+     "blockType": "air"
+    },
+    "pos": {
+     "x": 21,
+     "z": 1
+    }
+   }
+  ]
+ ],
+ "result": [
+  [
+   [
+    "'stone'",
+    "'air'"
+   ]
+  ],
+  [
+   [
+    "'oak_stairs[facing=\"east\"]'",
+    "'air'"
+   ]
+  ]
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "requests": [
+  [
+   "getEventStream",
+   {
+    "eventType": "EVENT_CHAT_MESSAGE"
+   }
+  ],
+  [
+   "getEventStream",
+   {
+    "eventType": "EVENT_BLOCK_HIT"
+   }
+  ]
+ ],
+ "result": [
+  "ChatEvent(player=Player(name=Steve), message='hello')",
+  "BlockHitEvent(player=Player(name=Steve), right_hand=True, held_item='stone', pos=Vec3(x=1, y=2, z=3), face='up')"
+ ]
+}

@@ -1,12 +1,19 @@
+# generated files (protoc, lark standalone, Sphinx output) are never edited by hand
+exclude: ^(mcpq/(_proto/minecraft_pb2.*|nbt/_snbt_and_component\.py)|docs/.*)$
 repos:
-  - repo: https://github.com/PyCQA/isort
-    rev: 9.0.2
+  # ruff from uv.lock, so the hook and `uv run ruff` always agree
+  - repo: local
     hooks:
-      - id: isort
-  - repo: https://github.com/psf/black
-    rev: 26.10.1
-    hooks:
-      - id: black
+      - id: ruff-check
+        name: ruff check
+        entry: uv run --frozen ruff check --fix --force-exclude
+        language: system
+        types_or: [python, pyi]
+      - id: ruff-format
+        name: ruff format
+        entry: uv run --frozen ruff format --force-exclude
+        language: system
+        types_or: [python, pyi]
   - repo: https://github.com/tox-dev/pyproject-fmt
     rev: "v2.30.3"
     hooks:

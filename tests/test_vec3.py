@@ -49,18 +49,18 @@ def test_eq() -> None:
     assert 0 != Vec3()  # type: ignore
     assert Vec3() != 0.0  # type: ignore
     assert 0.0 != Vec3()  # type: ignore
-    assert Vec3() != False  # type: ignore
-    assert False != Vec3()  # type: ignore
-    assert Vec3() != True  # type: ignore
-    assert True != Vec3()  # type: ignore
-    assert Vec3() != None  # type: ignore
-    assert None != Vec3()  # type: ignore
+    assert Vec3() != False  # type: ignore  # noqa: E712 (tests == semantics)
+    assert False != Vec3()  # type: ignore  # noqa: E712 (tests == semantics)
+    assert Vec3() != True  # type: ignore  # noqa: E712 (tests == semantics)
+    assert True != Vec3()  # type: ignore  # noqa: E712 (tests == semantics)
+    assert Vec3() != None  # type: ignore  # noqa: E711 (tests == semantics)
+    assert None != Vec3()  # type: ignore  # noqa: E711 (tests == semantics)
     assert Vec3() != object()
 
 
 def test_bool() -> None:
-    assert bool(Vec3(1, -2, 3)) == True
-    assert bool(Vec3()) == True  # better to have any vector be True
+    assert bool(Vec3(1, -2, 3)) == True  # noqa: E712 (tests == semantics)
+    assert bool(Vec3()) == True  # noqa: E712 (better to have any vector be True)
 
 
 def test_init() -> None:
@@ -212,16 +212,16 @@ def test_neg() -> None:
     assert -v == Vec3(-v.x, -v.y, -v.z)
     assert +(-v) == -v
     assert -(+v) == -v
-    assert -(-v) == v
-    assert +(+v) == v
+    assert -(-v) == v  # noqa: B002 (tests double unary operator)
+    assert +(+v) == v  # noqa: B002 (tests double unary operator)
 
 
 def test_abs_length() -> None:
     from math import sqrt
 
     v = Vec3(1, -2, 3)
-    l = sqrt(v.x**2 + v.y**2 + v.z**2)
-    assert close(v.length(), l)
+    length = sqrt(v.x**2 + v.y**2 + v.z**2)
+    assert close(v.length(), length)
     assert close(abs(v), v.length())
 
 
@@ -251,7 +251,8 @@ def test_sub() -> None:
     v = Vec3(1, 2, 3)
     w = Vec3(-12, 133, -4.5)
     assert v - a == Vec3(v.x - a, v.y - a, v.z - a)
-    assert a - v == Vec3(v.x - a, v.y - a, v.z - a)
+    assert a - v == Vec3(a - v.x, a - v.y, a - v.z)
+    assert a - v == -(v - a)
     assert v - v == Vec3(v.x - v.x, v.y - v.y, v.z - v.z)
     assert v - v == Vec3()
     assert v - w != w - v
@@ -410,9 +411,15 @@ def test_map() -> None:
 
     v = Vec3(1.2, -2.9, 3)
     assert v.map(abs) == v.map(lambda w: w * (1 if w >= 0 else -1))
-    f = lambda w: w + 0.5
+
+    def f(w):
+        return w + 0.5
+
     assert v.map(f) == Vec3(*list(map(f, v)))
-    f = lambda w: (w * 3 + 12.5) % 19
+
+    def f(w):
+        return (w * 3 + 12.5) % 19
+
     assert v.map(f) == Vec3(*list(map(f, v)))
     assert v.map(operator.neg) == -v
     w = Vec3(-3, 0, 2)
@@ -436,11 +443,11 @@ def test_map() -> None:
 
     assert v.max(w, w + 1, w + 2) == v.map_pairwise(max, w + 2)
     assert v.min(w, w + 1, w + 2) == v.map_pairwise(min, w)
-    ops = set((v, w, w + 1, v - 1))
+    ops = {v, w, w + 1, v - 1}
     vmin = v.min(*ops)
     vmax = v.max(*ops)
-    assert all(o.min(*(ops - set((o,)))) == vmin for o in list(ops))
-    assert all(o.max(*(ops - set((o,)))) == vmax for o in list(ops))
+    assert all(o.min(*(ops - {o})) == vmin for o in list(ops))
+    assert all(o.max(*(ops - {o})) == vmax for o in list(ops))
 
 
 def test_angle() -> None:

@@ -24,7 +24,8 @@ class Entity(_SharedBase, _HasServer):
     It can be used to query information about the entity or manipulate them, such as
     getting or setting their position, orientation, world and more.
 
-    Do not instantiate the :class:`Entity` class directly but use one of the following methods instead:
+    Do not instantiate the :class:`Entity` class directly but use one of the following methods
+    instead:
 
     .. code-block:: python
 
@@ -63,16 +64,27 @@ class Entity(_SharedBase, _HasServer):
 
     .. note::
 
-       Whether or not exceptions from operations on *unloaded or dead* entities are ignored is controlled by the global variable ``mcpq.entity.ALLOW_UNLOADED_ENTITY_OPS``, which is True by default.
-       Entities can get unloaded or die at any time and even checking with :attr:`loaded` before every operation will not guarantee that the entity exists by the time the operation is received by the server.
-       To make life easier all EntityNotFound exceptions will be caught and ignored if ``mcpq.entity.ALLOW_UNLOADED_ENTITY_OPS`` is True.
-       Note that this will make it look like the operation succeeded, even if the entity was (already) unloaded or dead.
+       Whether or not exceptions from operations on *unloaded or dead* entities are ignored is
+       controlled by the global variable ``mcpq.entity.ALLOW_UNLOADED_ENTITY_OPS``, which is True
+       by default.
+       Entities can get unloaded or die at any time and even checking with :attr:`loaded` before
+       every operation will not guarantee that the entity exists by the time the operation is
+       received by the server.
+       To make life easier all EntityNotFound exceptions will be caught and ignored if
+       ``mcpq.entity.ALLOW_UNLOADED_ENTITY_OPS`` is True.
+       Note that this will make it look like the operation succeeded, even if the entity was
+       (already) unloaded or dead.
 
     .. note::
 
-       The number of times the entity data will be updated is controlled by the global variable ``mcpq.entity.CACHE_ENTITY_TIME``, which is 0.2 by default.
-       This means, using an entities's position will initially query the position from the server but then use this position for 0.2 seconds before updating the position again (as long as the position is not set in the mean time). The same holds true for all other properties of the entity.
-       This improves performance but may also cause bugs or problems if the interval in which the up-to-date position is requred is lower than ``mcpq.entity.CACHE_ENTITY_TIME``.
+       The number of times the entity data will be updated is controlled by the global variable
+       ``mcpq.entity.CACHE_ENTITY_TIME``, which is 0.2 by default.
+       This means, using an entities's position will initially query the position from the server
+       but then use this position for 0.2 seconds before updating the position again (as long as
+       the position is not set in the mean time). The same holds true for all other properties of
+       the entity.
+       This improves performance but may also cause bugs or problems if the interval in which the
+       up-to-date position is requred is lower than ``mcpq.entity.CACHE_ENTITY_TIME``.
     """
 
     def __init__(self, server: _ServerInterface, entity_id: str) -> None:
@@ -107,7 +119,8 @@ class Entity(_SharedBase, _HasServer):
 
         .. note::
 
-           This does not give any guarantees as the entity could be killed or unloaded after the check with the server was made.
+           This does not give any guarantees as the entity could be killed or unloaded after the
+           check with the server was made.
         """
         self._update_on_check(allow_dead=True)
         # note: loaded being True does not give any guarantees
@@ -139,12 +152,13 @@ class Entity(_SharedBase, _HasServer):
     @property
     def world(self) -> World:
         """Get the world/dimension as :class:`World` the entity is in.
-        When assigned to is equivalent to ``self.teleport(world=world)`` and can also be used with the `key` of the world instead of the world object.
+        When assigned to is equivalent to ``self.teleport(world=world)`` and can also be used with
+        the `key` of the world instead of the world object.
         """
         self._update_on_check()
         if self._world is None:
-            # TODO: return _DefaultWorld? Does this case even happen?
-            return self._server.get_worlds[0]
+            # unknown for dead or unloaded entities: the server's default world
+            return self._server.get_worlds()[0]
         return self._world
 
     @world.setter
@@ -198,7 +212,9 @@ class Entity(_SharedBase, _HasServer):
         if not ALLOW_UNLOADED_ENTITY_OPS or response.code != pb.ENTITY_NOT_FOUND:
             raise_on_error(response)
 
-    def _update(self, allow_dead: bool = ALLOW_UNLOADED_ENTITY_OPS) -> bool:
+    def _update(self, allow_dead: bool | None = None) -> bool:
+        if allow_dead is None:
+            allow_dead = ALLOW_UNLOADED_ENTITY_OPS
         response = self._server.stub.getEntities(
             pb.EntityRequest(
                 specific=pb.EntityRequest.SpecificEntities(entities=[pb.Entity(id=self.id)]),
@@ -217,7 +233,7 @@ class Entity(_SharedBase, _HasServer):
             e = response.entities[0]
             return self._inject_update(e)
 
-    def _update_on_check(self, allow_dead: bool = ALLOW_UNLOADED_ENTITY_OPS) -> None:
+    def _update_on_check(self, allow_dead: bool | None = None) -> None:
         if self._should_update():
             self._update(allow_dead=allow_dead)
 
@@ -233,7 +249,8 @@ class Entity(_SharedBase, _HasServer):
         :type distance: float
         :param type: the type of entitiy to get, get all types if None, defaults to None
         :type type: str | EntityType | None, optional
-        :param only_spawnable: if True get only entities that can spawn, otherwise also get things like projectiles and drops, defaults to True
+        :param only_spawnable: if True get only entities that can spawn, otherwise also get things
+            like projectiles and drops, defaults to True
         :type only_spawnable: bool, optional
         :return: list of filtered entities with distance from this one less or equal to `distance`
         :rtype: list[Entity]
@@ -242,12 +259,14 @@ class Entity(_SharedBase, _HasServer):
         return [e for e in entities if e is not self]
 
     def getNbt(self) -> NBT | None:
-        """Get the entity's NBT data as :class:`NBT` or None if the entity is not loaded. The data is not cached NBT data is always queried on call.
+        """Get the entity's NBT data as :class:`NBT` or None if the entity is not loaded. The data
+        is not cached NBT data is always queried on call.
 
         .. caution::
 
            This function requires command output captuing.
-           The plugin that is built against the ``spigot-Bukkit API`` does *not* fully support the return of command output.
+           The plugin that is built against the ``spigot-Bukkit API`` does *not* fully support the
+           return of command output.
         """
         out = super().runCommandBlocking(f"data get entity {self.id}")  # do not run as entity
         if out and "{" in out and "}" in out:
@@ -261,7 +280,8 @@ class Entity(_SharedBase, _HasServer):
                 warning(f"NBT data of {self} could not be parsed: {nbtstr}")
         elif not out:
             warning(
-                "No response received. Your plugin version may not support command output capturing (built against Spigot API)."
+                "No response received. Your plugin version may not support command output "
+                "capturing (built against Spigot API)."
             )
 
     def giveEffect(
@@ -271,9 +291,11 @@ class Entity(_SharedBase, _HasServer):
 
         :param effect: the name of the effect, e.g., ``"glowing"``
         :type effect: str
-        :param seconds: the number of seconds the effect should persist or infinite duration if 0, defaults to 0
+        :param seconds: the number of seconds the effect should persist or infinite duration if 0,
+            defaults to 0
         :type seconds: int, optional
-        :param amplifier: the strength of the effect, `amplifier` + 1 is the level of the effect, defaults to 0
+        :param amplifier: the strength of the effect, `amplifier` + 1 is the level of the effect,
+            defaults to 0
         :type amplifier: int, optional
         :param particles: whether or not to show particles for the effect, defaults to True
         :type particles: bool, optional
@@ -302,17 +324,22 @@ class Entity(_SharedBase, _HasServer):
         *,
         nbt: NBT | None = None,
     ) -> None:
-        """Replace whatever the entity has on their head with the given `armortype`, default to ``leather_helmet`` with `color` if given.
-        May set the helment as `unbreakable` and/or enchant the helmet with `binding` or `vanishing` respectively.
+        """Replace whatever the entity has on their head with the given `armortype`, default to
+        ``leather_helmet`` with `color` if given.
+        May set the helment as `unbreakable` and/or enchant the helmet with `binding` or
+        `vanishing` respectively.
 
         .. note::
 
-           `nbt` is only used for servers prior to 1.20.5 and will be removed in the future. All more modern servers use :class:`~mcpq.nbt.ComponentData`, which can be set on the `armortype`.
+           `nbt` is only used for servers prior to 1.20.5 and will be removed in the future. All
+           more modern servers use :class:`~mcpq.nbt.ComponentData`, which can be set on the
+           `armortype`.
 
         .. code::
 
             # enchant helmet with protection 4 (in addition to curse_of_binding)
-            helmet = mc.materials.getById("leather_helmet").withData({"enchantments": {"protection": 4}})
+            helmet = mc.materials.getById("leather_helmet")
+            helmet = helmet.withData({"enchantments": {"protection": 4}})
             mc.getPlayer().replaceHelmet(helmet)
 
         This can be used to separate the players into any number of separate teams, like so:
@@ -366,17 +393,22 @@ class Entity(_SharedBase, _HasServer):
         self, where: str, item: Block | str, amount: int = 1, *, nbt: NBT | None = None
     ) -> None:
         """Replace an inventory location `where` with a given `item`.
-        The location can be something like ``armor.[head|chest|legs|feet|body]``, ``weapon.[mainhand|offhand]``, ``hotbar.[0-8]``, ``inventory.[0-26]``, ``enderchest.[0-26]`` or ``container.[0-52]``.
+        The location can be something like ``armor.[head|chest|legs|feet|body]``,
+        ``weapon.[mainhand|offhand]``, ``hotbar.[0-8]``, ``inventory.[0-26]``,
+        ``enderchest.[0-26]`` or ``container.[0-52]``.
         The item can be a string or a :class:`~mcpq.nbt.Block` with component data:
 
         .. code::
 
-           sword = mc.materials.getById("diamond_sword").withData({"enchantments": {"sharpness": 5}})
+           sword = mc.materials.getById("diamond_sword")
+           sword = sword.withData({"enchantments": {"sharpness": 5}})
            mc.getPlayer().replaceItem("weapon.mainhand", sword)
 
         .. note::
 
-           `nbt` is only used for servers prior to 1.20.5 and will be removed in the future. All more modern servers use :class:`~mcpq.nbt.ComponentData`, which can be set on the `item`.
+           `nbt` is only used for servers prior to 1.20.5 and will be removed in the future. All
+           more modern servers use :class:`~mcpq.nbt.ComponentData`, which can be set on the
+           `item`.
         """
         if nbt is None:
             self.runCommand(f"item replace entity @s {where} with {item} {amount}")
@@ -384,7 +416,8 @@ class Entity(_SharedBase, _HasServer):
             self.runCommand(f"item replace entity @s {where} with {item}{nbt} {amount}")
 
     def runCommand(self, command: str) -> None:
-        """Run the `command` as if it was typed in chat as ``/``-command by and at the location of the given entity.
+        """Run the `command` as if it was typed in chat as ``/``-command by and at the location of
+        the given entity.
         Returns immediately without waiting for the command to finish executing.
 
         .. code-block:: python
@@ -399,7 +432,8 @@ class Entity(_SharedBase, _HasServer):
         return super().runCommand(command)
 
     def runCommandBlocking(self, command: str) -> str:
-        """Run the `command` as if it was typed in chat as ``/``-command by and at the location of the given entity.
+        """Run the `command` as if it was typed in chat as ``/``-command by and at the location of
+        the given entity.
         Blocks and waits for the command to finish executing returning the command's result.
 
         .. code-block:: python
@@ -408,9 +442,11 @@ class Entity(_SharedBase, _HasServer):
 
         .. caution::
 
-           The plugin that is built against the ``spigot-Bukkit API`` does *not* fully support the return of command output,
+           The plugin that is built against the ``spigot-Bukkit API`` does *not* fully support the
+           return of command output,
            specifically the capturing of output of vanilla commands.
-           Instead it only supports the capturing of Bukkit commands, which can be seen with ``mc.runCommandBlocking("help Bukkit").split("\\n")``
+           Instead it only supports the capturing of Bukkit commands, which can be seen with
+           ``mc.runCommandBlocking("help Bukkit").split("\\n")``
 
         :param command: the command without the slash ``/``
         :type command: str
@@ -428,7 +464,8 @@ class Entity(_SharedBase, _HasServer):
     ) -> None:
         """Change the entity's position, facing direction and/or world by teleporting it.
         Any of the arguments not set will not be changed.
-        For example, it is possible to only change the world the entity is in without changing its (relative) coordinates or facing direction and vice versa.
+        For example, it is possible to only change the world the entity is in without changing its
+        (relative) coordinates or facing direction and vice versa.
 
         .. code-block:: python
 
@@ -441,11 +478,14 @@ class Entity(_SharedBase, _HasServer):
            # teleport entity into origin at end facing east
            entity.teleport(pos=Vec3(), facing=Vec3().east(), world=mc.end)
 
-        :param pos: New position the entity should be teleported to, or None if position should not change, defaults to None
+        :param pos: New position the entity should be teleported to, or None if position should not
+            change, defaults to None
         :type pos: Vec3 | None, optional
-        :param facing: New direction (directional vector) the entity should face, or None if facing direction should not change, defaults to None
+        :param facing: New direction (directional vector) the entity should face, or None if facing
+            direction should not change, defaults to None
         :type facing: Vec3 | None, optional
-        :param world: New world the entity should be teleported to, or None if world should not change, defaults to None
+        :param world: New world the entity should be teleported to, or None if world should not
+            change, defaults to None
         :type world: World | str | None, optional
         """
         if pos is None and facing is None and world is None:

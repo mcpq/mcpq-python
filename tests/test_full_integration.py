@@ -4,41 +4,27 @@ The intent is to test most available functions and try them in some specified wa
 These tests are not exhaustive about the possible applications but should cover
 most of the available functions at least once.
 
-With the package `pytest-integration` run pytest with `pytest --without-integration` to skip integration tests.
+With the package `pytest-integration` run pytest with `pytest --without-integration` to skip
+integration tests.
 """
 
-from time import sleep
+from time import monotonic, sleep
 
-import grpc
 import pytest
 
 import mcpq
-from mcpq import NBT, Block, Minecraft, PlayerNotFound, Vec3, WorldNotFound
-
-
-@pytest.fixture
-def mc():
-    client = Minecraft()
-    try:
-        assert client.getMinecraftVersionTuple()
-    except grpc.RpcError:
-        raise ConnectionError("Connection to server is required for integration tests")
-    yield client
-    client.events.stopEventPollingAndClearCallbacks()
+from mcpq import NBT, Block, PlayerNotFound, Vec3, WorldNotFound
 
 
 @pytest.mark.integration_test
-def test_player(mc):
+def test_player(mc, player):
     mcversion = mc.getMinecraftVersionTuple()
     ps = mc.getPlayerList()
-    if len(ps) == 0:
-        pytest.skip("No players on Server, cannot run player test")
-    assert len(ps), "No players on Server, cannot run player test"
     mc.events.player_death.poll(None)  # activate
     # mc.events.player_leave.poll(None)  # activate
 
-    p = mc.getPlayer()
-    assert p
+    p = player
+    assert mc.getPlayer() in ps
     assert p in ps
     assert p.type == "player"
     assert p.online
@@ -60,15 +46,18 @@ def test_player(mc):
     other_world = next(w for w in mc.worlds if w != orig_world)
     p.world = other_world
     assert p.world is other_world
+    # position, orientation and world are applied together on the server: a second change right
+    # after the first can be overwritten by it (use teleport() to change several at once)
+    sleep(2)
     orig_facing = p.facing
     p.facing = Vec3().east().south(12).norm()
     assert p.facing != orig_facing
     p.teleport(pos=orig_pos, world=orig_world, facing=orig_facing)
     assert p.pos == orig_pos
     assert p.world == orig_world
-    with pytest.raises(Exception):
+    with pytest.raises(Exception):  # noqa: B017 (pre-existing broad check)
         p.remove()
-    with pytest.raises(Exception):
+    with pytest.raises(Exception):  # noqa: B017 (pre-existing broad check)
         assert p.loaded
     # assert p.facing == orig_facing
     e = mc.spawnEntity("sheep", p.pos.up(1))
@@ -93,6 +82,9 @@ def test_player(mc):
         mc.runCommandBlocking("gamerule immediate_respawn true")
     else:
         mc.runCommandBlocking("gamerule doImmediateRespawn true")
+    # after the world change above, players cannot be killed for about 1-2 s (protection after
+    # changing dimension, measured on Paper 26.4.1): /kill reports success but nothing dies
+    sleep(3)
     mc.events.player_death.poll(None)  # clear
     p.kill()
     res = mc.events.player_death.get(1)
@@ -134,9 +126,9 @@ def test_world(mc):
 
     assert hasattr(new_block_ret, "id")
     assert not new_block_ret.getData()
-    assert (
-        new_block_ret_data := mc.getBlockWithData(origin)
-    ) == new_block, "equals check should still succeed even with data"
+    assert (new_block_ret_data := mc.getBlockWithData(origin)) == new_block, (
+        "equals check should still succeed even with data"
+    )
     assert new_block_ret_data.getData(), "expected block to have data/components"
 
     # test filters
@@ -170,7 +162,7 @@ def test_world(mc):
     )
     assert "tnt" in mc.blocks and "tnt" in mc.spawnables
     assert list(mc.blocks) == mc.blocks.get()
-    for i in range(20):
+    for _ in range(20):
         b = mc.blocks.choice()
         mc.setBlock(b, origin)
 
@@ -210,20 +202,26 @@ def test_entity(mc):
     if not e.loaded and mcversion == (1, 20, 5):
         pytest.skip("Entity cannot be loaded in empty world in 1.20.5")
     assert e.loaded, f"{etype} was not loaded"
-    assert (
-        last_dist := e.pos.distance(spawn)
-    ) < 300, f"{etype} was at {e.pos}, far away from spawn at {spawn}"
-    sleep(mcpq.entity.CACHE_ENTITY_TIME + 0.1)
-    new_dist = e.pos.distance(spawn)
+    assert (last_dist := e.pos.distance(spawn)) < 300, (
+        f"{etype} was at {e.pos}, far away from spawn at {spawn}"
+    )
+    # entities in freshly (force)loaded chunks may start moving only after a while (seen on the
+    # first test run after a server start): watch the position for up to 3 s
+    deadline = monotonic() + 3
+    while True:
+        sleep(mcpq.entity.CACHE_ENTITY_TIME + 0.1)
+        new_dist = e.pos.distance(spawn)
+        if new_dist != last_dist or monotonic() > deadline:
+            break
     if new_dist == last_dist and (1, 20) < mcversion <= (1, 21):
         # It seems like (on paper) versions 1.21 and older the entity
         # does not (always) fall ...
         print("Skipping over non falling entity position checks")
     else:
         assert new_dist > last_dist, f"{etype} did not fall at all {new_dist=} !> {last_dist=}"
-        assert (
-            last_dist + 50 > new_dist
-        ), f"{etype} moved very far with slow falling {last_dist=} + 50 !> {new_dist=}"
+        assert last_dist + 50 > new_dist, (
+            f"{etype} moved very far with slow falling {last_dist=} + 50 !> {new_dist=}"
+        )
 
     def check_execute(cmd: str):
         block_pos = Vec3().floor()
@@ -252,7 +250,7 @@ def test_entity(mc):
                 nbt_string = res[res.index("{") : res.rindex("}") + 1]
                 print("Parsing NBT:", nbt_string)
                 return NBT.parse(nbt_string)
-            assert False, "No entity (nbt data) found"
+            raise AssertionError("No entity (nbt data) found")
 
     # check if entity is even there
     check_execute("")
@@ -280,9 +278,9 @@ def test_entity(mc):
             assert len(effects) == 1
         else:
             effects = e_nbt["active_effects"]
-            assert effects and any(
-                ef["id"] == "minecraft:slow_falling" for ef in effects
-            ), f"{effects=}"
+            assert effects and any(ef["id"] == "minecraft:slow_falling" for ef in effects), (
+                f"{effects=}"
+            )
         if mcversion and mcversion < (1, 21, 5):
             armor = e_nbt["ArmorItems"]
             assert len(armor) == 4, f"{armor=}"
@@ -308,11 +306,11 @@ def test_entity(mc):
             assert Block(item) == "leather_helmet", f"Item was {item}: {armor}"
 
     old_pos = e.pos
-    assert len((es := mc.getEntitiesAround(old_pos, 5, etype))) == 1, f"{es}"
+    assert len(es := mc.getEntitiesAround(old_pos, 5, etype)) == 1, f"{es}"
     e.pos = spawn = spawn.up(20)
     sleep(0.05)
-    assert len((es := mc.getEntitiesAround(old_pos, 5, etype))) == 0, f"{es}"
-    assert len((es := mc.getEntitiesAround(spawn, 5, etype))) == 1, f"{es}"
+    assert len(es := mc.getEntitiesAround(old_pos, 5, etype)) == 0, f"{es}"
+    assert len(es := mc.getEntitiesAround(spawn, 5, etype)) == 1, f"{es}"
 
     e.remove()
     # e.runCommandBlocking("kill")

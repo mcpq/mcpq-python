@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 import random
-from collections.abc import Sequence
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import asdict, dataclass, field
-from typing import Any, Callable, Iterator
+from typing import Any
 
 from ._base import _HasServer
 from ._proto import minecraft_pb2 as pb
@@ -52,10 +52,14 @@ class _MaterialInternal:
 
 class MaterialFilter(_HasServer, Sequence):
     """
-    The :class:`MaterialFilter` filters materials, which includes types of blocks, items and other materials, by querying the server.
-    The exact materials that are available depend on the Minecraft version and plugins/mods that are installed on the :class:`Minecraft` instance.
+    The :class:`MaterialFilter` filters materials, which includes types of blocks, items and other
+    materials, by querying the server.
+    The exact materials that are available depend on the Minecraft version and plugins/mods that
+    are installed on the :class:`Minecraft` instance.
 
-    Typically, we would like to get a certain subtype of material, which can be filtered directly on this class. Once we have done this, we can iterate over it, return a list of applied filters or choose a random block from the filtered materials:
+    Typically, we would like to get a certain subtype of material, which can be filtered directly
+    on this class. Once we have done this, we can iterate over it, return a list of applied filters
+    or choose a random block from the filtered materials:
 
     .. code::
 
@@ -87,10 +91,14 @@ class MaterialFilter(_HasServer, Sequence):
        # or turn the filter into a list for something else
        wool_list = mc.blocks.contains("wool").get()
 
-    Most filters can be inverted, either directly, e.g., ``mc.materials.item(False)`` to get all non-item materials, or by using the inverted keyword for string filters, e.g., ``mc.materials.contains("yellow", "orange", negate=True)`` to get all materials that do not contain the words yellow or orange.
+    Most filters can be inverted, either directly, e.g., ``mc.materials.item(False)`` to get all
+    non-item materials, or by using the inverted keyword for string filters, e.g.,
+    ``mc.materials.contains("yellow", "orange", negate=True)`` to get all materials that do not
+    contain the words yellow or orange.
 
     Additionally, filters can be combined in a number of ways.
-    Let's say we want to get all block types that contain the words "wool" or "concrete" but NOT the word "yellow". There are multiple ways how we could filter the material list:
+    Let's say we want to get all block types that contain the words "wool" or "concrete" but NOT
+    the word "yellow". There are multiple ways how we could filter the material list:
 
     .. code::
 
@@ -100,7 +108,9 @@ class MaterialFilter(_HasServer, Sequence):
        # method chaining
        mc.materials.block().contains("wool", "concrete").contains("yellow", negate=True)
        # method chaining with or_ (or_ binds strongly, i.e., only the two contains calls are or-ed)
-       mc.materials.block().contains("wool").or_.contains("concrete").contains("yellow", negate=True)
+       mc.materials.block().contains("wool").or_.contains("concrete").contains(
+           "yellow", negate=True
+       )
        # binary operators (short form)
        (mc.materials.contains("wool", "concrete") & ~mc.materials.contains("yellow")).block()
        # binary operators (explicit form)
@@ -144,8 +154,11 @@ class MaterialFilter(_HasServer, Sequence):
 
     @property
     def or_(self) -> MaterialFilter:
-        """Or the next filter with the previous one (this is strongly binding) thus (potentially) widening the selection of materials.
-        ``mc.materials.block().contains("wool").or_.contains("concrete")`` can be read as ``block AND (wool OR concrete)`` thus giving all blocks that contain either "wool" or "concrete" or both.
+        """Or the next filter with the previous one (this is strongly binding) thus (potentially)
+        widening the selection of materials.
+        ``mc.materials.block().contains("wool").or_.contains("concrete")`` can be read as ``block
+        AND (wool OR concrete)`` thus giving all blocks that contain either "wool" or "concrete" or
+        both.
         """
         return self.__class__(self._server, self._filters, True)
 
@@ -154,8 +167,10 @@ class MaterialFilter(_HasServer, Sequence):
             return self.__class__(
                 self._server,
                 [
-                    lambda m: all(ffunc(m) for ffunc in self._filters)
-                    or all(ffunc(m) for ffunc in other._filters)
+                    lambda m: (
+                        all(ffunc(m) for ffunc in self._filters)
+                        or all(ffunc(m) for ffunc in other._filters)
+                    )
                 ],
             )
         return NotImplemented
@@ -165,8 +180,10 @@ class MaterialFilter(_HasServer, Sequence):
             return self.__class__(
                 self._server,
                 [
-                    lambda m: all(ffunc(m) for ffunc in self._filters)
-                    and all(ffunc(m) for ffunc in other._filters)
+                    lambda m: (
+                        all(ffunc(m) for ffunc in self._filters)
+                        and all(ffunc(m) for ffunc in other._filters)
+                    )
                 ],
             )
         return NotImplemented
@@ -176,8 +193,10 @@ class MaterialFilter(_HasServer, Sequence):
             return self.__class__(
                 self._server,
                 [
-                    lambda m: all(ffunc(m) for ffunc in self._filters)
-                    or all(ffunc(m) for ffunc in other._filters)
+                    lambda m: (
+                        all(ffunc(m) for ffunc in self._filters)
+                        or all(ffunc(m) for ffunc in other._filters)
+                    )
                 ],
             )
         return NotImplemented
@@ -271,7 +290,10 @@ class MaterialFilter(_HasServer, Sequence):
         return self._add_filter(lambda m: m.is_fuel is value)
 
     def interactable(self, value: bool = True, /) -> MaterialFilter:
-        "Filter for interactable materials. Interactable materials include those with functionality when they are interacted with by a player such as chests, furnaces, etc. It counts as interactable if there is at least one state in which additional interact handling is performed for the material."
+        """Filter for interactable materials. Interactable materials include those with
+        functionality when they are interacted with by a player such as chests, furnaces, etc. It
+        counts as interactable if there is at least one state in which additional interact handling
+        is performed for the material."""
         return self._add_filter(lambda m: m.is_interactable is value)
 
     def item(self, value: bool = True, /) -> MaterialFilter:
@@ -279,7 +301,8 @@ class MaterialFilter(_HasServer, Sequence):
         return self._add_filter(lambda m: m.is_item is value)
 
     def occluding(self, value: bool = True, /) -> MaterialFilter:
-        """Filter for blocks that occlude light. Most full blocks will occlude light while non-full blocks are non-occluding.
+        """Filter for blocks that occlude light. Most full blocks will occlude light while non-full
+        blocks are non-occluding.
         Check the wiki on opacity_.
 
         .. _opacity: https://minecraft.wiki/w/Opacity
@@ -301,29 +324,34 @@ class MaterialFilter(_HasServer, Sequence):
         return self._add_filter(lambda m: (m.key.namespace == "minecraft") is value)
 
     def namespace(self, *namespaces: str, negate: bool = False) -> MaterialFilter:
-        "Filter for any number of namespaces. Providing multiple namespace means any block having any of the given namespaces is considered a match"
+        """Filter for any number of namespaces. Providing multiple namespace means any block having
+        any of the given namespaces is considered a match"""
         return self._add_filter(lambda m: (m.key.namespace in namespaces) is not negate)
 
     # additional key filters
 
     def equals(self, *strings: str, negate: bool = False) -> MaterialFilter:
-        "Filter for any number of exact block matches. Providing multiple means any block equaling any of the given strings is considered a match"
+        """Filter for any number of exact block matches. Providing multiple means any block
+        equaling any of the given strings is considered a match"""
         return self._add_filter(lambda m: (m.key in strings) is not negate)
 
     def contains(self, *substrings: str, negate: bool = False) -> MaterialFilter:
-        "Filter for blocks that contain a substring. Providing multiple means any block containing any of the given substrings is considered a match"
+        """Filter for blocks that contain a substring. Providing multiple means any block
+        containing any of the given substrings is considered a match"""
         return self._add_filter(
             lambda m: any(sub in m.key.name for sub in substrings) is not negate
         )
 
     def startswith(self, *substrings: str, negate: bool = False) -> MaterialFilter:
-        "Filter for blocks that start with a substring. Providing multiple means any block starting with any of the given substrings is considered a match"
+        """Filter for blocks that start with a substring. Providing multiple means any block
+        starting with any of the given substrings is considered a match"""
         return self._add_filter(
             lambda m: any(m.key.name.startswith(sub) for sub in substrings) is not negate
         )
 
     def endswith(self, *substrings: str, negate: bool = False) -> MaterialFilter:
-        "Filter for blocks that end with a substring. Providing multiple means any block ending with any of the given substrings is considered a match"
+        """Filter for blocks that end with a substring. Providing multiple means any block ending
+        with any of the given substrings is considered a match"""
         return self._add_filter(
             lambda m: any(m.key.name.endswith(sub) for sub in substrings) is not negate
         )

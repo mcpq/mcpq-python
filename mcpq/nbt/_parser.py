@@ -37,13 +37,13 @@ class TreeToNbt(Transformer):
     def array(self, s):
         type_ind, *elements = s
         if type_ind is None:
-            l = NbtList()
+            lst = NbtList()
             if not elements or elements == [None]:
-                return l
+                return lst
             for element in elements:
-                l._check_no_cast_value(element)
-                l.data.append(element)
-            return l
+                lst._check_no_cast_value(element)
+                lst.data.append(element)
+            return lst
 
         match type_ind.value:
             case "B":
@@ -68,18 +68,30 @@ class TreeToNbt(Transformer):
         debug_str = ",".join(f"{key}={value}" for key, value in s)
         debug_str = debug_str[: min(len(debug_str), 15)]
         raise GrammarError(
-            f"Cannot parse data component in regular SNBT (component looks like: '[{debug_str}...]')"
+            "Cannot parse data component in regular SNBT (component looks like: "
+            f"'[{debug_str}...]')"
         )
 
     pair = tuple
     component_pair = tuple
 
-    byte = lambda self, s: NbtByte(*s)
-    short = lambda self, s: NbtShort(*s)
-    int = lambda self, s: NbtInt(*s)
-    long = lambda self, s: NbtLong(*s)
-    float = lambda self, s: NbtFloat(*s)
-    double = lambda self, s: NbtDouble(*s)
+    def byte(self, s):
+        return NbtByte(*s)
+
+    def short(self, s):
+        return NbtShort(*s)
+
+    def int(self, s):
+        return NbtInt(*s)
+
+    def long(self, s):
+        return NbtLong(*s)
+
+    def float(self, s):
+        return NbtFloat(*s)
+
+    def double(self, s):
+        return NbtDouble(*s)
 
 
 class TreeToComponent(TreeToNbt):
@@ -128,4 +140,4 @@ def try_parse_component(text: str) -> ComponentData | None:
     return None
 
 
-#! python3 -m lark.tools.standalone --maybe_placeholders mcpq/_nbt/snbt_and_component.lark -o mcpq/_nbt/_snbt_and_component.py
+#! python3 -m lark.tools.standalone --maybe_placeholders mcpq/_nbt/snbt_and_component.lark -o mcpq/_nbt/_snbt_and_component.py  # noqa: E501

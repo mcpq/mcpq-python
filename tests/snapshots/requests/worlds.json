@@ -1,0 +1,20 @@
+{
+ "requests": [
+  [
+   "accessWorlds",
+   {}
+  ]
+ ],
+ "result": [
+  [
+   "world",
+   "world_nether",
+   "world_the_end"
+  ],
+  "minecraft:overworld",
+  "world_nether",
+  "minecraft:the_end",
+  "world_nether",
+  "minecraft:the_end"
+ ]
+}

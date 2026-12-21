@@ -1,39 +1,36 @@
 [build-system]
 build-backend = "setuptools.build_meta"
-requires = [
-  "setuptools>=64",
-]
+requires = [ "setuptools>=64" ]
 
 [project]
 name = "mcpq"
-version = "2.0.2"
+version = "2.0.3"
 description = "Library for communicating with and controlling Minecraft servers via MCPQ plugin"
 readme = "README.md"
-license = { text = "LGPL-3.0-or-later" }
-authors = [{ name = "Felix Wallner", email = "felix.wallner@protonmail.com" }]
+license = "LGPL-3.0-or-later"
+authors = [ { name = "Felix Wallner", email = "felix.wallner@protonmail.com" } ]
 requires-python = ">=3.10"
 classifiers = [
+  "Operating System :: OS Independent",
   "Programming Language :: Python",
-  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
   "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: 3.14",
-  "License :: OSI Approved :: GNU Lesser General Public License v3 or later (LGPLv3+)",
-  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3.15",
 ]
-dependencies = [
-  "grpcio>=1.65.4",
-  "protobuf>=3.20",
-]
-[project.optional-dependencies]
+dependencies = [ "grpcio>=1.65.4", "protobuf>=3.20" ]
+# additional dependencies for mcpq.tools
+optional-dependencies.tools = [ "imageio", "numpy", "pillow", "scipy" ]
+urls.Documentation = "https://mcpq.github.io/mcpq-python/"
+urls.Homepage = "https://github.com/mcpq/mcpq-python"
+urls.Issues = "https://github.com/mcpq/mcpq-python/issues"
+
+[dependency-groups]
 dev = [
-  "black",
-  "build",
-  "grpcio-tools>=1.65.4",
-  "isort",
-  "lark",
+  "basedpyright>=1.40.2",
   "mypy",
   "nox",
   "pre-commit",
@@ -41,34 +38,48 @@ dev = [
   "pytest-integration",
   "pytest-mock",
   "pytest-timeout",
+  "ruff",
+  "twine",
   "types-protobuf",
   "types-setuptools",
 ]
-docs = [
-  "myst-parser",
-  "sphinx",
+docs = [ "myst-parser", "sphinx" ]
+# dependency not needed at runtime due to standalone mode of lark
+lark = [ "lark" ]
+# Exact pin for protoc compilation: 
+# MUST match grpcio/protobuf minimum pinned runtime version and minimum supported Python version
+proto = [
+  "grpcio==1.65.4; python_version=='3.10'",
+  "grpcio-tools==1.65.4; python_version=='3.10'",
+  "protobuf==5.28; python_version=='3.10'",
 ]
-tools = [
-  "imageio",
-  "numpy",
-  "Pillow",
-  "scipy",
-]
-[project.urls]
-Documentation = "https://mcpq.github.io/mcpq-python/"
-Homepage = "https://github.com/mcpq/mcpq-python"
-Issues = "https://github.com/mcpq/mcpq-python/issues"
 
 [tool.setuptools]
-packages = ["mcpq", "mcpq.tools", "mcpq._proto", "mcpq.nbt"]
+packages = [ "mcpq", "mcpq.tools", "mcpq._proto", "mcpq.nbt" ]
 
-[tool.black]
-include = '\.pyi?$'
+[tool.ruff]
+target-version = "py310"
 line-length = 99
+# generated files (protoc, lark standalone) are never edited by hand
+extend-exclude = [ "mcpq/_proto/minecraft_pb2*", "mcpq/nbt/_snbt_and_component.py" ]
+format.indent-style = "space"
+format.quote-style = "double"
+format.line-ending = "auto"
+format.skip-magic-trailing-comma = false
+lint.select = [
+  "B",  # flake8-bugbear
+  "C4", # flake8-comprehensions
+  "E",  # pycodestyle errors
+  "F",  # Pyflakes
+  "I",  # isort (replaced from isort config)
+  "UP", # pyupgrade
+  "W",  # pycodestyle warnings
+]
+lint.ignore = []
+# the logger is created before the submodules that import it
+lint.per-file-ignores."mcpq/__init__.py" = [ "E402" ]
 
-[tool.isort]
-default_section = "THIRDPARTY"
-include_trailing_comma = true
-line_length = 99
-multi_line_output = 3
-profile = "black"
+[tool.basedpyright]
+typeCheckingMode = "standard"
+# generated files (protoc, lark standalone) are never edited by hand
+exclude = [ ".nox", ".venv", "build", "docs", "mcpq/_proto/minecraft_pb2*", "mcpq/nbt/_snbt_and_component.py" ]

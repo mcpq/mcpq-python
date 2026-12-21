@@ -5,6 +5,7 @@ from typing import Literal
 
 from ._base import _HasServer, _SharedBase
 from ._proto import minecraft_pb2 as pb
+from ._util import _title_component
 from .entity import Entity
 from .exception import raise_on_error
 from .nbt import NBT, Block, EntityType
@@ -23,7 +24,8 @@ class Player(Entity, _SharedBase, _HasServer):
 
        The :class:`Player` is also an :class:`Entity` and can do everything :class:`Entity` can.
 
-    Do not instantiate the :class:`Player` class directly but use one of the following methods instead:
+    Do not instantiate the :class:`Player` class directly but use one of the following methods
+    instead:
 
     .. code-block:: python
 
@@ -54,17 +56,28 @@ class Player(Entity, _SharedBase, _HasServer):
 
     .. note::
 
-       Whether or not exceptions from operations on *offline* players are ignored is controlled by the global variable ``mcpq.player.ALLOW_OFFLINE_PLAYER_OPS``, which is True by default.
-       Players can go offline at any time and even checking with :attr:`online` before every operation will not guarantee that the player is online by the time the operation is received by the server.
-       To make life easier all PlayerNotFound exceptions will be caught and ignored if ``mcpq.player.ALLOW_OFFLINE_PLAYER_OPS`` is True.
-       Note that this will make it look like the operation succeeded, even if the player was (already) offline.
-       Instead, use :class:`PlayerJoinEvent`, :class:`PlayerLeaveEvent` or update your online players regularly with ``mc.getPlayerList()`` to control the state of your online players.
+       Whether or not exceptions from operations on *offline* players are ignored is controlled by
+       the global variable ``mcpq.player.ALLOW_OFFLINE_PLAYER_OPS``, which is True by default.
+       Players can go offline at any time and even checking with :attr:`online` before every
+       operation will not guarantee that the player is online by the time the operation is received
+       by the server.
+       To make life easier all PlayerNotFound exceptions will be caught and ignored if
+       ``mcpq.player.ALLOW_OFFLINE_PLAYER_OPS`` is True.
+       Note that this will make it look like the operation succeeded, even if the player was
+       (already) offline.
+       Instead, use :class:`PlayerJoinEvent`, :class:`PlayerLeaveEvent` or update your online
+       players regularly with ``mc.getPlayerList()`` to control the state of your online players.
 
     .. note::
 
-       The number of times the player data will be updated is controlled by the global variable ``mcpq.player.CACHE_PLAYER_TIME``, which is 0.2 by default.
-       This means, using a player's position will initially query the position from the server but then use this position for 0.2 seconds before updating the position again (as long as the position is not set in the mean time). The same holds true for all other properties of the player.
-       This improves performance but may also cause bugs or problems if the interval in which the up-to-date position is requred is lower than ``mcpq.player.CACHE_PLAYER_TIME``.
+       The number of times the player data will be updated is controlled by the global variable
+       ``mcpq.player.CACHE_PLAYER_TIME``, which is 0.2 by default.
+       This means, using a player's position will initially query the position from the server but
+       then use this position for 0.2 seconds before updating the position again (as long as the
+       position is not set in the mean time). The same holds true for all other properties of the
+       player.
+       This improves performance but may also cause bugs or problems if the interval in which the
+       up-to-date position is requred is lower than ``mcpq.player.CACHE_PLAYER_TIME``.
     """
 
     @property
@@ -99,7 +112,7 @@ class Player(Entity, _SharedBase, _HasServer):
         return False
 
     def _inject_update(self, pb_player: pb.Player) -> bool:
-        assert pb_player.name == self.name
+        assert pb_player.name.lower() == self.name.lower()
         self._world = self._server.get_world_by_name(pb_player.location.world.name)
         self._pos = Vec3(
             pb_player.location.pos.x, pb_player.location.pos.y, pb_player.location.pos.z
@@ -120,7 +133,9 @@ class Player(Entity, _SharedBase, _HasServer):
         if not ALLOW_OFFLINE_PLAYER_OPS or response.code != pb.PLAYER_NOT_FOUND:
             raise_on_error(response)
 
-    def _update(self, allow_offline: bool = ALLOW_OFFLINE_PLAYER_OPS) -> bool:
+    def _update(self, allow_offline: bool | None = None) -> bool:
+        if allow_offline is None:
+            allow_offline = ALLOW_OFFLINE_PLAYER_OPS
         response = self._server.stub.getPlayers(
             pb.PlayerRequest(names=[self.name], withLocations=True)
         )
@@ -131,11 +146,16 @@ class Player(Entity, _SharedBase, _HasServer):
         if len(response.players) > 0:
             assert len(response.players) == 1
             p = response.players[0]
+            if p.name.lower() != self.name.lower():  # the server also matches name prefixes
+                if allow_offline:
+                    self._loaded = False
+                    return False
+                raise_on_error(pb.Status(code=pb.PLAYER_NOT_FOUND, extra=self.name))
             return self._inject_update(p)
         else:
             raise RuntimeError("Player could not be updated and no error was raised by response")
 
-    def _update_on_check(self, allow_offline: bool = ALLOW_OFFLINE_PLAYER_OPS) -> None:
+    def _update_on_check(self, allow_offline: bool | None = None) -> None:
         if self._should_update():
             self._update(allow_offline=allow_offline)
 
@@ -149,7 +169,8 @@ class Player(Entity, _SharedBase, _HasServer):
         """Set the players gamemode to `mode`
 
         :param mode: the gamemode the player should be set to
-        :type mode: Literal[&quot;adventure&quot;, &quot;creative&quot;, &quot;spectator&quot;, &quot;survival&quot;]
+        :type mode: Literal[&quot;adventure&quot;, &quot;creative&quot;, &quot;spectator&quot;,
+            &quot;survival&quot;]
         """
         self.runCommand(f"gamemode {mode}")
 
@@ -181,11 +202,14 @@ class Player(Entity, _SharedBase, _HasServer):
            mc.getPlayer().giveItems(sword)  # give player enchanted sword
            # blocks have to be changed to block_state format
            b = mc.Block("acacia_stairs").withData({"waterlogged": True})
-           mc.getPlayer().giveItems(b.asBlockStateForItem())  # give player already waterlogged stairs
+           # give player already waterlogged stairs
+           mc.getPlayer().giveItems(b.asBlockStateForItem())
 
         .. note::
 
-           `nbt` is only used for servers prior to 1.20.5 and will be removed in the future. All more modern servers use :class:`~mcpq.nbt.ComponentData`, which can be set on the `item`.
+           `nbt` is only used for servers prior to 1.20.5 and will be removed in the future. All
+           more modern servers use :class:`~mcpq.nbt.ComponentData`, which can be set on the
+           `item`.
         """
         if nbt is None:
             self.runCommand(f"give @s {item} {amount}")
@@ -273,7 +297,9 @@ class Player(Entity, _SharedBase, _HasServer):
         :param mode: Display target: ``"title"``, ``"subtitle"``, or ``"actionbar"``.
         :type mode: Literal["actionbar", "subtitle", "title"], optional
         :param color: Text color (Minecraft color name), defaults to ``"white"``.
-        :type color: Literal[ "white", "black", "dark_blue", "dark_green", "dark_aqua", "dark_red", "dark_purple", "gold", "gray", "dark_gray", "blue", "green", "aqua", "red", "light_purple", "yellow"], optional
+        :type color: Literal[ "white", "black", "dark_blue", "dark_green", "dark_aqua", "dark_red",
+            "dark_purple", "gold", "gray", "dark_gray", "blue", "green", "aqua", "red",
+            "light_purple", "yellow"], optional
         :param bold: Render text in bold.
         :type bold: bool, optional
         :param italic: Render text in italics.
@@ -292,9 +318,10 @@ class Player(Entity, _SharedBase, _HasServer):
         :type fade_out: int, optional
         """
         self.runCommand(f"title @s times {fade_in}s {duration}s {fade_out}s")
-        self.runCommand(
-            f'title @s {mode} {{"text":"{text}","color":"{color}","bold":{bold},"italic":{italic},"strikethrough":{strikethrough},"underlined":{underlined},"obfuscated":{obfuscated}}}'
+        component = _title_component(
+            text, color, bold, italic, strikethrough, underlined, obfuscated
         )
+        self.runCommand(f"title @s {mode} {component}")
 
     def clearTitle(self) -> None:
         """Clear all currently displayed titles/subtitles/actionbars

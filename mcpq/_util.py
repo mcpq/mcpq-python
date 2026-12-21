@@ -2,22 +2,42 @@ from __future__ import annotations
 
 import contextlib
 import functools
+import json
 import threading
 import warnings
 import weakref
-from typing import Callable, Generator, Generic, Hashable, TypeVar
+from collections.abc import Callable, Generator, Hashable
+from typing import Generic, TypeVar
+
+from .exception import MCPQDeprecationWarning, MCPQWarning
 
 __all__ = ["ReentrantRWLock", "ThreadSafeSingeltonCache"]
 
 
 def warning(message: str):
-    warnings.simplefilter("always", Warning)  # turn off filter
-    warnings.warn(
-        message,
-        category=Warning,
-        stacklevel=2,
-    )
-    warnings.simplefilter("default", Warning)  # reset filter
+    warnings.warn(message, category=MCPQWarning, stacklevel=2)
+
+
+def _title_component(
+    text: str,
+    color: str,
+    bold: bool,
+    italic: bool,
+    strikethrough: bool,
+    underlined: bool,
+    obfuscated: bool,
+) -> str:
+    """The JSON text component for /title, with quotes and backslashes in `text` escaped."""
+    component = {
+        "text": text,
+        "color": color,
+        "bold": bold,
+        "italic": italic,
+        "strikethrough": strikethrough,
+        "underlined": underlined,
+        "obfuscated": obfuscated,
+    }
+    return json.dumps(component, ensure_ascii=False, separators=(",", ":"))
 
 
 def deprecated(message: str | None = None):
@@ -29,13 +49,11 @@ def deprecated(message: str | None = None):
 
         @functools.wraps(func)
         def new_func(*args, **kwargs):
-            warnings.simplefilter("always", DeprecationWarning)  # turn off filter
             warnings.warn(
-                message if message else "Call to deprecated function {}.".format(func.__name__),
-                category=DeprecationWarning,
+                message if message else f"Call to deprecated function {func.__name__}.",
+                category=MCPQDeprecationWarning,
                 stacklevel=2,
             )
-            warnings.simplefilter("default", DeprecationWarning)  # reset filter
             return func(*args, **kwargs)
 
         return new_func
@@ -73,11 +91,12 @@ class ReentrantRWLock:
         self._writer_count: int = 0  # number of times writer holding write lock
         # set of current readers mapping to number of times holding read lock
         # entry is missing if not holding the read lock (no 0 values)
-        self._readers: dict[int, int] = dict()
+        self._readers: dict[int, int] = {}
         # main lock + condition, is used for:
         # * protecting read/write access to _writer, _writer_times and _readers
         # * is actively held when having write access (so no other thread has access)
-        # * future writers can wait() on the lock to be notified once nobody is reading/writing anymore
+        # * future writers can wait() on the lock to be notified once nobody is reading/writing
+        # anymore
         self._lock = threading.Condition(threading.RLock())  # reentrant
 
     @contextlib.contextmanager
@@ -129,7 +148,8 @@ class ReentrantRWLock:
 
     def acquire_write(self) -> None:
         """
-        Acquire one write lock. Blocks until there are no acquired read or write locks from other threads.
+        Acquire one write lock. Blocks until there are no acquired read or write locks from other
+        threads.
         """
         ident: int = threading.current_thread().ident  # type: ignore
         self._lock.acquire()  # is reentrant, so current writer can aquire again
@@ -153,7 +173,8 @@ class ReentrantRWLock:
         """
         if self._writer != threading.current_thread().ident:
             raise RuntimeError(
-                f"Write lock was released while not holding it by thread {threading.current_thread().ident}"
+                "Write lock was released while not holding it by thread "
+                f"{threading.current_thread().ident}"
             )
         self._writer_count -= 1
         if self._writer_count == 0:
@@ -170,27 +191,32 @@ class ThreadSafeSingeltonCache(Generic[KT, VT]):
     """This is a thread safe dictionary intended to be used as a cache.
     Using the :func:`get_or_create` function guarantees that every object returned
     for a given key is a singleton across all threads.
-    Objects that are not in the cache will be created using factory or otherwise default_factory initially.
-    When ``use_weakref = True``, then the values can be deleted by the Python garbage collector (GC) only if
+    Objects that are not in the cache will be created using factory or otherwise default_factory
+    initially.
+    When ``use_weakref = True``, then the values can be deleted by the Python garbage collector
+    (GC) only if
     no other references, aside from this cache, exist to the object.
     Otherwise, ``use_weakref = False``, the keys are cached for the entire runtime of the program.
 
     .. note::
 
-       Ideally only the get_or_create function should be used to fill the cache, as this function will create the objects initially and return them in a thread safe way.
+       Ideally only the get_or_create function should be used to fill the cache, as this function
+       will create the objects initially and return them in a thread safe way.
 
     .. note::
 
-       Preferably values should not be set directly or deleted, as that might violate the singleton invariant in some way. Only do that if you are sure what you are doing.
+       Preferably values should not be set directly or deleted, as that might violate the singleton
+       invariant in some way. Only do that if you are sure what you are doing.
     """
 
     def __init__(
         self, default_factory: Callable[[KT], VT] | None, use_weakref: bool = False
     ) -> None:
         self._default_factory = default_factory
-        # lock must be reentrant, could deadlock otherwise (if constructing Impl in __init__ of Impl)
+        # lock must be reentrant, could deadlock otherwise (if constructing Impl in __init__ of
+        # Impl)
         self._lock = ReentrantRWLock()
-        self._cache: dict[KT, VT] = weakref.WeakValueDictionary() if use_weakref else dict()
+        self._cache: dict[KT, VT] = weakref.WeakValueDictionary() if use_weakref else {}
 
     @property
     def uses_weakref(self) -> bool:
@@ -214,16 +240,19 @@ class ThreadSafeSingeltonCache(Generic[KT, VT]):
             self._cache[key] = item
 
     def __delitem__(self, key: KT) -> None:
-        """Use with care! Once an object is deleted from the cache a new one might be created (might not be singleton anymore)"""
+        """Use with care! Once an object is deleted from the cache a new one might be created
+        (might not be singleton anymore)"""
         with self._lock.for_write():
             del self._cache[key]
 
     def get(self, key: KT, default=None) -> VT | None:
         """Return the value for `key` if `key` is in the cache, else `default`.
-        If `default` is not given, it defaults to None, so that this method never raises a KeyError.
+        If `default` is not given, it defaults to None, so that this method never raises a
+        KeyError.
         This function does not create a new value in cache.
         If the function returns with default value, there is no guarantee that the entry has not
-        been created in the mean time! Do NOT set the value manually after checking with get, use :func:`get_or_create` instead!
+        been created in the mean time! Do NOT set the value manually after checking with get, use
+        :func:`get_or_create` instead!
 
         :return: the value assosiated with `key` or `default` if it does not exist
         :rtype: Value | None
@@ -234,8 +263,10 @@ class ThreadSafeSingeltonCache(Generic[KT, VT]):
             return default
 
     def get_or_create(self, key: KT, factory: Callable[[KT], VT] | None = None) -> VT:
-        """Return singleton value for `key` or create value with `factory` (or otherwise `default_factory`) otherwise.
-        Guarantees that a value with given key is a singleton in the entire program, even across multiple threads.
+        """Return singleton value for `key` or create value with `factory` (or otherwise
+        `default_factory`) otherwise.
+        Guarantees that a value with given key is a singleton in the entire program, even across
+        multiple threads.
 
         :return: the value assosiated with `key`, newly created if it did not exist
         :rtype: Value
@@ -244,15 +275,18 @@ class ThreadSafeSingeltonCache(Generic[KT, VT]):
         strong_ref = self.get(key, _sentinel)
         if strong_ref is _sentinel:
             with self._lock.for_write():
-                # must check again as entry could have been created while waiting for write lock (race condition)
+                # must check again as entry could have been created while waiting for write lock
+                # (race condition)
                 strong_ref = self.get(key, _sentinel)
                 if strong_ref is _sentinel:
-                    # now we can be sure nobody will create entry with key because we have write lock
+                    # now we can be sure nobody will create entry with key because we have write
+                    # lock
                     if factory is not None:
                         strong_ref = factory(key)
                     elif self._default_factory is None:
                         raise RuntimeError(
-                            "Neither `factory` nor `default_factory` were set, entry could not be created"
+                            "Neither `factory` nor `default_factory` were set, entry could not "
+                            "be created"
                         )
                     else:
                         strong_ref = self._default_factory(key)
@@ -261,7 +295,8 @@ class ThreadSafeSingeltonCache(Generic[KT, VT]):
 
     def keys(self) -> tuple[KT, ...]:
         """Returns a tuple of all keys which currently exist.
-        Changes that happen to the cache after this function returns are not reflected in the tuple.
+        Changes that happen to the cache after this function returns are not reflected in the
+        tuple.
 
         .. warning::
 
@@ -294,7 +329,8 @@ class ThreadSafeSingeltonCache(Generic[KT, VT]):
 
     def clear(self) -> None:
         """Clears the cache.
-        Should probably not be used again afterwards, as the newly created values might not be singletons anymore,
+        Should probably not be used again afterwards, as the newly created values might not be
+        singletons anymore,
         e.g., other threads could still hold references to old objects.
         """
         with self._lock.for_write():

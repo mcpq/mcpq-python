@@ -1,0 +1,45 @@
+{
+ "requests": [
+  [
+   "runCommandWithOptions",
+   {
+    "command": "title @a times 1s 3s 1s"
+   }
+  ],
+  [
+   "runCommandWithOptions",
+   {
+    "command": "title @a subtitle {\"text\":\"Hi\",\"color\":\"red\",\"bold\":true,\"italic\":false,\"strikethrough\":false,\"underlined\":false,\"obfuscated\":false}"
+   }
+  ],
+  [
+   "runCommandWithOptions",
+   {
+    "command": "title @a clear"
+   }
+  ],
+  [
+   "getPlayers",
+   {}
+  ],
+  [
+   "runCommandWithOptions",
+   {
+    "command": "execute as Steve at @s run title @s times 1s 5s 1s"
+   }
+  ],
+  [
+   "runCommandWithOptions",
+   {
+    "command": "execute as Steve at @s run title @s actionbar {\"text\":\"He said \\\"hi\\\"\",\"color\":\"white\",\"bold\":false,\"italic\":false,\"strikethrough\":false,\"underlined\":false,\"obfuscated\":false}"
+   }
+  ],
+  [
+   "runCommandWithOptions",
+   {
+    "command": "execute as Steve at @s run title @s clear"
+   }
+  ]
+ ],
+ "result": null
+}

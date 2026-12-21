@@ -5,11 +5,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Materials and Entity-Types &#8212; MCPQ 2.0.2 documentation</title>
-    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=a746c00c" />
-    <link rel="stylesheet" type="text/css" href="../_static/agogo.css?v=8513425a" />
-    <script src="../_static/documentation_options.js?v=c2377ec0"></script>
-    <script src="../_static/doctools.js?v=9a2dae69"></script>
+    <title>Materials and Entity-Types &#8212; MCPQ 2.0.3 documentation</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/agogo.css?v=08520df9" />
+    <script src="../_static/documentation_options.js?v=664ffad9"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
@@ -19,7 +19,7 @@
     <div class="header-wrapper" role="banner">
       <div class="header">
         <div class="headertitle"><a
-          href="../index.html">MCPQ 2.0.2 documentation</a></div>
+          href="../index.html">MCPQ 2.0.3 documentation</a></div>
         <div class="rel" role="navigation" aria-label="Related">
           <a href="events.html" title="Events"
              accesskey="P">previous</a> |
@@ -44,23 +44,27 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="mcpq.material.MaterialFilter">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">MaterialFilter</span></span><a class="headerlink" href="#mcpq.material.MaterialFilter" title="Link to this definition">¶</a></dt>
-<dd><p>The <a class="reference internal" href="#mcpq.material.MaterialFilter" title="mcpq.material.MaterialFilter"><code class="xref py py-class docutils literal notranslate"><span class="pre">MaterialFilter</span></code></a> filters materials, which includes types of blocks, items and other materials, by querying the server.
-The exact materials that are available depend on the Minecraft version and plugins/mods that are installed on the <code class="xref py py-class docutils literal notranslate"><span class="pre">Minecraft</span></code> instance.</p>
-<p>Typically, we would like to get a certain subtype of material, which can be filtered directly on this class. Once we have done this, we can iterate over it, return a list of applied filters or choose a random block from the filtered materials:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">mcpq</span> <span class="kn">import</span> <span class="n">Minecraft</span>
+<dd><p>The <a class="reference internal" href="#mcpq.material.MaterialFilter" title="mcpq.material.MaterialFilter"><code class="xref py py-class docutils literal notranslate"><span class="pre">MaterialFilter</span></code></a> filters materials, which includes types of blocks, items and other
+materials, by querying the server.
+The exact materials that are available depend on the Minecraft version and plugins/mods that
+are installed on the <code class="xref py py-class docutils literal notranslate"><span class="pre">Minecraft</span></code> instance.</p>
+<p>Typically, we would like to get a certain subtype of material, which can be filtered directly
+on this class. Once we have done this, we can iterate over it, return a list of applied filters
+or choose a random block from the filtered materials:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">mcpq</span><span class="w"> </span><span class="kn">import</span> <span class="n">Minecraft</span>
 <span class="n">mc</span> <span class="o">=</span> <span class="n">Minecraft</span><span class="p">()</span>
 
-<span class="c1"># get all blocks that contain the word &quot;wool&quot;</span>
-<span class="n">wool</span> <span class="o">=</span> <span class="n">mc</span><span class="o">.</span><span class="n">materials</span><span class="o">.</span><span class="n">block</span><span class="p">()</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="s2">&quot;wool&quot;</span><span class="p">)</span>
+<span class="c1"># get all blocks that contain the word "wool"</span>
+<span class="n">wool</span> <span class="o">=</span> <span class="n">mc</span><span class="o">.</span><span class="n">materials</span><span class="o">.</span><span class="n">block</span><span class="p">()</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="s2">"wool"</span><span class="p">)</span>
 <span class="c1"># equivalent to:</span>
-<span class="n">wool</span> <span class="o">=</span> <span class="n">mc</span><span class="o">.</span><span class="n">blocks</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="s2">&quot;wool&quot;</span><span class="p">)</span>
+<span class="n">wool</span> <span class="o">=</span> <span class="n">mc</span><span class="o">.</span><span class="n">blocks</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="s2">"wool"</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="n">wool</span><span class="o">.</span><span class="n">first</span><span class="p">())</span>
-<span class="c1"># &gt;&gt;&gt; &#39;black_wool&#39;</span>
+<span class="c1"># &gt;&gt;&gt; 'black_wool'</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">wool</span><span class="o">.</span><span class="n">len</span><span class="p">())</span>
 <span class="c1"># &gt;&gt;&gt; 16</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">wool</span><span class="o">.</span><span class="n">get</span><span class="p">())</span>
-<span class="c1"># &gt;&gt;&gt; [&#39;black_wool&#39;, &#39;blue_wool&#39;, &#39;brown_wool&#39;, ...]</span>
+<span class="c1"># &gt;&gt;&gt; ['black_wool', 'blue_wool', 'brown_wool', ...]</span>
 
 <span class="c1"># get all non-solid blocks</span>
 <span class="n">solids</span> <span class="o">=</span> <span class="n">mc</span><span class="o">.</span><span class="n">materials</span><span class="o">.</span><span class="n">block</span><span class="p">()</span><span class="o">.</span><span class="n">solid</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
@@ -68,47 +72,56 @@ The exact materials that are available depend on the Minecraft version and plugi
 <span class="n">items</span> <span class="o">=</span> <span class="n">mc</span><span class="o">.</span><span class="n">materials</span><span class="o">.</span><span class="n">item</span><span class="p">()</span>
 
 <span class="c1"># once you have your filtered materials you can iterate over them:</span>
-<span class="k">for</span> <span class="n">block</span> <span class="ow">in</span> <span class="n">mc</span><span class="o">.</span><span class="n">blocks</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="s2">&quot;wool&quot;</span><span class="p">):</span>
+<span class="k">for</span> <span class="n">block</span> <span class="ow">in</span> <span class="n">mc</span><span class="o">.</span><span class="n">blocks</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="s2">"wool"</span><span class="p">):</span>
    <span class="n">mc</span><span class="o">.</span><span class="n">postToChat</span><span class="p">(</span><span class="n">block</span><span class="p">)</span>
 <span class="c1"># or select randomly</span>
-<span class="n">random_wool</span> <span class="o">=</span> <span class="n">mc</span><span class="o">.</span><span class="n">blocks</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="s2">&quot;wool&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">choice</span><span class="p">()</span>
+<span class="n">random_wool</span> <span class="o">=</span> <span class="n">mc</span><span class="o">.</span><span class="n">blocks</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="s2">"wool"</span><span class="p">)</span><span class="o">.</span><span class="n">choice</span><span class="p">()</span>
 <span class="c1"># or turn the filter into a list for something else</span>
-<span class="n">wool_list</span> <span class="o">=</span> <span class="n">mc</span><span class="o">.</span><span class="n">blocks</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="s2">&quot;wool&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">()</span>
+<span class="n">wool_list</span> <span class="o">=</span> <span class="n">mc</span><span class="o">.</span><span class="n">blocks</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="s2">"wool"</span><span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>Most filters can be inverted, either directly, e.g., <code class="docutils literal notranslate"><span class="pre">mc.materials.item(False)</span></code> to get all non-item materials, or by using the inverted keyword for string filters, e.g., <code class="docutils literal notranslate"><span class="pre">mc.materials.contains(&quot;yellow&quot;,</span> <span class="pre">&quot;orange&quot;,</span> <span class="pre">negate=True)</span></code> to get all materials that do not contain the words yellow or orange.</p>
+<p>Most filters can be inverted, either directly, e.g., <code class="docutils literal notranslate"><span class="pre">mc.materials.item(False)</span></code> to get all
+non-item materials, or by using the inverted keyword for string filters, e.g.,
+<code class="docutils literal notranslate"><span class="pre">mc.materials.contains(&quot;yellow&quot;,</span> <span class="pre">&quot;orange&quot;,</span> <span class="pre">negate=True)</span></code> to get all materials that do not
+contain the words yellow or orange.</p>
 <p>Additionally, filters can be combined in a number of ways.
-Let’s say we want to get all block types that contain the words “wool” or “concrete” but NOT the word “yellow”. There are multiple ways how we could filter the material list:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">mcpq</span> <span class="kn">import</span> <span class="n">Minecraft</span>
+Let’s say we want to get all block types that contain the words “wool” or “concrete” but NOT
+the word “yellow”. There are multiple ways how we could filter the material list:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">mcpq</span><span class="w"> </span><span class="kn">import</span> <span class="n">Minecraft</span>
 <span class="n">mc</span> <span class="o">=</span> <span class="n">Minecraft</span><span class="p">()</span>
 
 <span class="c1"># method chaining</span>
-<span class="n">mc</span><span class="o">.</span><span class="n">materials</span><span class="o">.</span><span class="n">block</span><span class="p">()</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="s2">&quot;wool&quot;</span><span class="p">,</span> <span class="s2">&quot;concrete&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="s2">&quot;yellow&quot;</span><span class="p">,</span> <span class="n">negate</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">mc</span><span class="o">.</span><span class="n">materials</span><span class="o">.</span><span class="n">block</span><span class="p">()</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="s2">"wool"</span><span class="p">,</span> <span class="s2">"concrete"</span><span class="p">)</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="s2">"yellow"</span><span class="p">,</span> <span class="n">negate</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="c1"># method chaining with or_ (or_ binds strongly, i.e., only the two contains calls are or-ed)</span>
-<span class="n">mc</span><span class="o">.</span><span class="n">materials</span><span class="o">.</span><span class="n">block</span><span class="p">()</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="s2">&quot;wool&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">or_</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="s2">&quot;concrete&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="s2">&quot;yellow&quot;</span><span class="p">,</span> <span class="n">negate</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">mc</span><span class="o">.</span><span class="n">materials</span><span class="o">.</span><span class="n">block</span><span class="p">()</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="s2">"wool"</span><span class="p">)</span><span class="o">.</span><span class="n">or_</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="s2">"concrete"</span><span class="p">)</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span>
+    <span class="s2">"yellow"</span><span class="p">,</span> <span class="n">negate</span><span class="o">=</span><span class="kc">True</span>
+<span class="p">)</span>
 <span class="c1"># binary operators (short form)</span>
-<span class="p">(</span><span class="n">mc</span><span class="o">.</span><span class="n">materials</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="s2">&quot;wool&quot;</span><span class="p">,</span> <span class="s2">&quot;concrete&quot;</span><span class="p">)</span> <span class="o">&amp;</span> <span class="o">~</span><span class="n">mc</span><span class="o">.</span><span class="n">materials</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="s2">&quot;yellow&quot;</span><span class="p">))</span><span class="o">.</span><span class="n">block</span><span class="p">()</span>
+<span class="p">(</span><span class="n">mc</span><span class="o">.</span><span class="n">materials</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="s2">"wool"</span><span class="p">,</span> <span class="s2">"concrete"</span><span class="p">)</span> <span class="o">&amp;</span> <span class="o">~</span><span class="n">mc</span><span class="o">.</span><span class="n">materials</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="s2">"yellow"</span><span class="p">))</span><span class="o">.</span><span class="n">block</span><span class="p">()</span>
 <span class="c1"># binary operators (explicit form)</span>
 <span class="c1"># note: mc.blocks is an alias for mc.materials.block()</span>
-<span class="n">wool_concrete</span> <span class="o">=</span> <span class="n">mc</span><span class="o">.</span><span class="n">blocks</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="s2">&quot;wool&quot;</span><span class="p">)</span> <span class="o">|</span> <span class="n">mc</span><span class="o">.</span><span class="n">blocks</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="s2">&quot;concrete&quot;</span><span class="p">)</span>
-<span class="n">wool_concrete</span> <span class="o">&amp;</span> <span class="o">~</span><span class="n">mc</span><span class="o">.</span><span class="n">materials</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="s2">&quot;yellow&quot;</span><span class="p">)</span>
+<span class="n">wool_concrete</span> <span class="o">=</span> <span class="n">mc</span><span class="o">.</span><span class="n">blocks</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="s2">"wool"</span><span class="p">)</span> <span class="o">|</span> <span class="n">mc</span><span class="o">.</span><span class="n">blocks</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="s2">"concrete"</span><span class="p">)</span>
+<span class="n">wool_concrete</span> <span class="o">&amp;</span> <span class="o">~</span><span class="n">mc</span><span class="o">.</span><span class="n">materials</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="s2">"yellow"</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>Plus there are many more filters:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># get exactly the block called &quot;red_wool&quot;</span>
-<span class="n">red_wool_block</span> <span class="o">=</span> <span class="n">mc</span><span class="o">.</span><span class="n">materials</span><span class="o">.</span><span class="n">getById</span><span class="p">(</span><span class="s2">&quot;red_wool&quot;</span><span class="p">)</span>
-<span class="c1"># get exactly the blocks &quot;red_wool&quot; and &quot;green_wool&quot;</span>
-<span class="n">red_green</span> <span class="o">=</span> <span class="n">mc</span><span class="o">.</span><span class="n">materials</span><span class="o">.</span><span class="n">equals</span><span class="p">(</span><span class="s2">&quot;red_wool&quot;</span><span class="p">,</span> <span class="s2">&quot;green_wool&quot;</span><span class="p">)</span>
-<span class="c1"># number of &quot;cut_copper&quot; blocks (does NOT include, e.g., &quot;cut_copper_stairs&quot;)</span>
-<span class="n">number_of_cut_copper</span> <span class="o">=</span> <span class="n">mc</span><span class="o">.</span><span class="n">materials</span><span class="o">.</span><span class="n">block</span><span class="p">()</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">&quot;cut_copper&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">len</span><span class="p">()</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># get exactly the block called "red_wool"</span>
+<span class="n">red_wool_block</span> <span class="o">=</span> <span class="n">mc</span><span class="o">.</span><span class="n">materials</span><span class="o">.</span><span class="n">getById</span><span class="p">(</span><span class="s2">"red_wool"</span><span class="p">)</span>
+<span class="c1"># get exactly the blocks "red_wool" and "green_wool"</span>
+<span class="n">red_green</span> <span class="o">=</span> <span class="n">mc</span><span class="o">.</span><span class="n">materials</span><span class="o">.</span><span class="n">equals</span><span class="p">(</span><span class="s2">"red_wool"</span><span class="p">,</span> <span class="s2">"green_wool"</span><span class="p">)</span>
+<span class="c1"># number of "cut_copper" blocks (does NOT include, e.g., "cut_copper_stairs")</span>
+<span class="n">number_of_cut_copper</span> <span class="o">=</span> <span class="n">mc</span><span class="o">.</span><span class="n">materials</span><span class="o">.</span><span class="n">block</span><span class="p">()</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">"cut_copper"</span><span class="p">)</span><span class="o">.</span><span class="n">len</span><span class="p">()</span>
 <span class="c1"># and many more...</span>
 </pre></div>
 </div>
 <dl class="py property">
 <dt class="sig sig-object py" id="mcpq.material.MaterialFilter.or_">
 <em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">or_</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#mcpq.material.MaterialFilter" title="mcpq.material.MaterialFilter"><span class="pre">MaterialFilter</span></a></em><a class="headerlink" href="#mcpq.material.MaterialFilter.or_" title="Link to this definition">¶</a></dt>
-<dd><p>Or the next filter with the previous one (this is strongly binding) thus (potentially) widening the selection of materials.
-<code class="docutils literal notranslate"><span class="pre">mc.materials.block().contains(&quot;wool&quot;).or_.contains(&quot;concrete&quot;)</span></code> can be read as <code class="docutils literal notranslate"><span class="pre">block</span> <span class="pre">AND</span> <span class="pre">(wool</span> <span class="pre">OR</span> <span class="pre">concrete)</span></code> thus giving all blocks that contain either “wool” or “concrete” or both.</p>
+<dd><p>Or the next filter with the previous one (this is strongly binding) thus (potentially)
+widening the selection of materials.
+<code class="docutils literal notranslate"><span class="pre">mc.materials.block().contains(&quot;wool&quot;).or_.contains(&quot;concrete&quot;)</span></code> can be read as <code class="docutils literal notranslate"><span class="pre">block</span>
+<span class="pre">AND</span> <span class="pre">(wool</span> <span class="pre">OR</span> <span class="pre">concrete)</span></code> thus giving all blocks that contain either “wool” or “concrete” or
+both.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -181,7 +194,10 @@ If the block does not exist in the current selection raise an error.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="mcpq.material.MaterialFilter.interactable">
 <span class="sig-name descname"><span class="pre">interactable</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">/</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#mcpq.material.MaterialFilter" title="mcpq.material.MaterialFilter"><span class="pre">MaterialFilter</span></a></span></span><a class="headerlink" href="#mcpq.material.MaterialFilter.interactable" title="Link to this definition">¶</a></dt>
-<dd><p>Filter for interactable materials. Interactable materials include those with functionality when they are interacted with by a player such as chests, furnaces, etc. It counts as interactable if there is at least one state in which additional interact handling is performed for the material.</p>
+<dd><p>Filter for interactable materials. Interactable materials include those with
+functionality when they are interacted with by a player such as chests, furnaces, etc. It
+counts as interactable if there is at least one state in which additional interact handling
+is performed for the material.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -193,7 +209,8 @@ If the block does not exist in the current selection raise an error.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="mcpq.material.MaterialFilter.occluding">
 <span class="sig-name descname"><span class="pre">occluding</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">/</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#mcpq.material.MaterialFilter" title="mcpq.material.MaterialFilter"><span class="pre">MaterialFilter</span></a></span></span><a class="headerlink" href="#mcpq.material.MaterialFilter.occluding" title="Link to this definition">¶</a></dt>
-<dd><p>Filter for blocks that occlude light. Most full blocks will occlude light while non-full blocks are non-occluding.
+<dd><p>Filter for blocks that occlude light. Most full blocks will occlude light while non-full
+blocks are non-occluding.
 Check the wiki on <a class="reference external" href="https://minecraft.wiki/w/Opacity">opacity</a>.</p>
 </dd></dl>
 
@@ -218,31 +235,36 @@ Check the wiki on <a class="reference external" href="https://minecraft.wiki/w/O
 <dl class="py method">
 <dt class="sig sig-object py" id="mcpq.material.MaterialFilter.namespace">
 <span class="sig-name descname"><span class="pre">namespace</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">namespaces</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">negate</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#mcpq.material.MaterialFilter" title="mcpq.material.MaterialFilter"><span class="pre">MaterialFilter</span></a></span></span><a class="headerlink" href="#mcpq.material.MaterialFilter.namespace" title="Link to this definition">¶</a></dt>
-<dd><p>Filter for any number of namespaces. Providing multiple namespace means any block having any of the given namespaces is considered a match</p>
+<dd><p>Filter for any number of namespaces. Providing multiple namespace means any block having
+any of the given namespaces is considered a match</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="mcpq.material.MaterialFilter.equals">
 <span class="sig-name descname"><span class="pre">equals</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">strings</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">negate</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#mcpq.material.MaterialFilter" title="mcpq.material.MaterialFilter"><span class="pre">MaterialFilter</span></a></span></span><a class="headerlink" href="#mcpq.material.MaterialFilter.equals" title="Link to this definition">¶</a></dt>
-<dd><p>Filter for any number of exact block matches. Providing multiple means any block equaling any of the given strings is considered a match</p>
+<dd><p>Filter for any number of exact block matches. Providing multiple means any block
+equaling any of the given strings is considered a match</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="mcpq.material.MaterialFilter.contains">
 <span class="sig-name descname"><span class="pre">contains</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">substrings</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">negate</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#mcpq.material.MaterialFilter" title="mcpq.material.MaterialFilter"><span class="pre">MaterialFilter</span></a></span></span><a class="headerlink" href="#mcpq.material.MaterialFilter.contains" title="Link to this definition">¶</a></dt>
-<dd><p>Filter for blocks that contain a substring. Providing multiple means any block containing any of the given substrings is considered a match</p>
+<dd><p>Filter for blocks that contain a substring. Providing multiple means any block
+containing any of the given substrings is considered a match</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="mcpq.material.MaterialFilter.startswith">
 <span class="sig-name descname"><span class="pre">startswith</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">substrings</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">negate</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#mcpq.material.MaterialFilter" title="mcpq.material.MaterialFilter"><span class="pre">MaterialFilter</span></a></span></span><a class="headerlink" href="#mcpq.material.MaterialFilter.startswith" title="Link to this definition">¶</a></dt>
-<dd><p>Filter for blocks that start with a substring. Providing multiple means any block starting with any of the given substrings is considered a match</p>
+<dd><p>Filter for blocks that start with a substring. Providing multiple means any block
+starting with any of the given substrings is considered a match</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="mcpq.material.MaterialFilter.endswith">
 <span class="sig-name descname"><span class="pre">endswith</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">substrings</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">negate</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#mcpq.material.MaterialFilter" title="mcpq.material.MaterialFilter"><span class="pre">MaterialFilter</span></a></span></span><a class="headerlink" href="#mcpq.material.MaterialFilter.endswith" title="Link to this definition">¶</a></dt>
-<dd><p>Filter for blocks that end with a substring. Providing multiple means any block ending with any of the given substrings is considered a match</p>
+<dd><p>Filter for blocks that end with a substring. Providing multiple means any block ending
+with any of the given substrings is considered a match</p>
 </dd></dl>
 
 </dd></dl>
@@ -254,8 +276,10 @@ Check the wiki on <a class="reference external" href="https://minecraft.wiki/w/O
 <dd><p>Works the same as <a class="reference internal" href="#mcpq.material.MaterialFilter" title="mcpq.material.MaterialFilter"><code class="xref py py-class docutils literal notranslate"><span class="pre">MaterialFilter</span></code></a> only for entity-types instead.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>The interface and functions for entities is very similar to blocks, such that <a class="reference internal" href="block.html#mcpq.nbt.EntityType" title="mcpq.nbt.EntityType"><code class="xref py py-class docutils literal notranslate"><span class="pre">EntityType</span></code></a> is aliased to <a class="reference internal" href="block.html#mcpq.nbt.Block" title="mcpq.nbt.Block"><code class="xref py py-class docutils literal notranslate"><span class="pre">Block</span></code></a> at the moment.
-If at a later point the functionality between the two diverges then the classes will split up.</p>
+<p>The interface and functions for entities is very similar to blocks, such that
+<a class="reference internal" href="block.html#mcpq.nbt.EntityType" title="mcpq.nbt.EntityType"><code class="xref py py-class docutils literal notranslate"><span class="pre">EntityType</span></code></a> is aliased to <a class="reference internal" href="block.html#mcpq.nbt.Block" title="mcpq.nbt.Block"><code class="xref py py-class docutils literal notranslate"><span class="pre">Block</span></code></a> at the moment.
+If at a later point the functionality between the two diverges then the classes will split
+up.</p>
 </div>
 <dl class="py property">
 <dt class="sig sig-object py" id="mcpq.entitytype.EntityTypeFilter.or_">
@@ -391,7 +415,7 @@ If at a later point the functionality between the two diverges then the classes 
           
     <div class="footer" role="contentinfo">
     &#169; Copyright 2024, Felix Wallner.
-      Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 8.0.2.
+      Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 8.1.3.
     </div>
         </div>
         <div class="clearer"></div>

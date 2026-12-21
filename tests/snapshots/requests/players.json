@@ -1,0 +1,45 @@
+{
+ "requests": [
+  [
+   "getPlayers",
+   {}
+  ],
+  [
+   "getPlayers",
+   {
+    "names": [
+     "Steve"
+    ],
+    "withLocations": true
+   }
+  ],
+  [
+   "accessWorlds",
+   {}
+  ],
+  [
+   "getPlayers",
+   {}
+  ],
+  [
+   "getPlayers",
+   {
+    "names": [
+     "Steve"
+    ]
+   }
+  ]
+ ],
+ "result": [
+  "Player(name=Steve)",
+  "Steve",
+  "Vec3(x=0.5, y=64.0, z=0.5)",
+  "Vec3(x=0.0, y=0.0, z=1.0)",
+  "world",
+  [
+   "Player(name=Steve)"
+  ],
+  true,
+  "Alex"
+ ]
+}

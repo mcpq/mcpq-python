@@ -2,7 +2,8 @@ from __future__ import annotations
 
 import re
 from abc import ABC, abstractmethod
-from typing import TYPE_CHECKING, Any, Callable
+from collections.abc import Callable
+from typing import TYPE_CHECKING, Any
 
 from . import logger
 from ._proto import minecraft_pb2 as pb
@@ -129,7 +130,7 @@ class _ServerInterface(ABC):
                 logger.warning(
                     f"Minecraft version '{versionstr}' could not be parsed to tuple of integers"
                 )
-        return tuple()
+        return ()
 
     def get_mcpq_version(self) -> str:
         mcpq_version = self.server_info_cache().get("mcpqversion")
