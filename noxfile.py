@@ -73,6 +73,7 @@ MC_VERSIONS = [
 ]
 PLUGIN_VERSIONS = [
     # note: if not explicitly specified will use local before latest
+    "2.4",
     "2.3",
     "2.0",
 ]
